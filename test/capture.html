@@ -32,6 +32,17 @@
     look();
     setTimeout(() => fail(new Error("timed out")), 8000);
   });
+  const query = new URLSearchParams(location.search);
+  if (query.get("case") === "recovery") {
+    let error = null;
+    try {
+      await import(query.get("baseline") === "1.1.6" ? "/dist/releases/1.1.6/define.js" : "/dist/define.js");
+      const { checkRecovery } = await import("/test/recovery.js");
+      await checkRecovery(check, wait);
+    } catch (reason) { error = [String(reason), reason?.stack].filter(Boolean).join("\n"); }
+    window.result = { agent: navigator.userAgent, webgl, notes, checks, error };
+    await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
+  } else {
   let error = null, captured;
   try {
     ({ captured } = await import("/dist/capture.js"));
@@ -49,6 +60,8 @@
     await wait(1200);
     check("glass stays on webgl", !webgl || document.querySelector("#page edinstvo-glass").dataset.engine === "webgl");
     if (webgl) {
+      const { checkRecovery } = await import("/test/recovery.js");
+      await checkRecovery(check, wait);
       const { checkBackdrop } = await import("/test/backdrop.js");
       await checkBackdrop(check, wait);
       const { checkLayers } = await import("/test/layers.js");
@@ -80,4 +93,5 @@
   HTMLCanvasElement.prototype.getContext = getContext;
   window.result = { agent: navigator.userAgent, webgl, notes, checks, error };
   await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
+  }
 </script>

@@ -30,7 +30,7 @@ const css = `
   -webkit-backdrop-filter: blur(16px) saturate(1.6);
   backdrop-filter: blur(16px) saturate(1.6);
 }
-:host([data-grouped]) {
+:host([data-grouped][data-engine="webgl"]) {
   background: none;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
@@ -174,7 +174,7 @@ export class EdinstvoGlass extends Base {
   }
 
   invalidate() {
-    this.surface.invalidate();
+    this.surface.retry();
   }
 
   protected sync() {

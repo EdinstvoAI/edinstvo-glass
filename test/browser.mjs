@@ -1,7 +1,8 @@
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
 import { createServer } from "node:http";
 import { createServer as createSocketServer } from "node:net";
+import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -9,7 +10,13 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const types = { ".html": "text/html", ".js": "text/javascript" };
 const browser = process.argv[2] ?? "safari";
 
+const chromeProfile = browser === "chrome" ? mkdtempSync(join(tmpdir(), "glass-chrome-")) : "";
+
 const open = (url) => ({
+  chrome: [process.env.CHROME_BIN ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
+    "--headless", "--no-first-run", "--disable-background-networking", "--enable-unsafe-swiftshader", "--window-size=1280,900",
+    `--force-device-scale-factor=${process.env.DPR ?? 1}`, `--user-data-dir=${chromeProfile}`, url,
+  ]],
   safari: ["open", ["-a", "Safari", url]],
   firefox: ["firefox", ["--headless", url]],
 })[browser];
@@ -19,7 +26,14 @@ const finish = async (code) => {
   if (closing) return;
   closing = true;
   if (driverSession) await fetch(`${driverUrl}/session/${driverSession}`, { method: "DELETE", signal: AbortSignal.timeout(3000) }).catch(() => {});
-  child?.kill();
+  if (child && child.exitCode === null && child.signalCode === null) {
+    await new Promise(resolve => {
+      const timeout = setTimeout(resolve, 2000);
+      child.once("close", () => { clearTimeout(timeout); resolve(); });
+      child.kill();
+    });
+  }
+  if (chromeProfile) rmSync(chromeProfile, { recursive: true, force: true, maxRetries: 3 });
   process.exit(code);
 };
 
@@ -73,13 +87,14 @@ const server = createServer((request, response) => {
   createReadStream(file).pipe(response);
 });
 
-server.listen(0, async () => {
-  const url = `http://localhost:${server.address().port}/test/capture.html`;
+server.listen(0, "127.0.0.1", async () => {
+  const url = `http://127.0.0.1:${server.address().port}/test/capture.html`;
   try {
     if (browser === "safari" && process.env.CI) await safariSession(url);
     else {
       const [command, args] = open(url);
-      child = spawn(command, args, { stdio: "ignore" });
+      child = spawn(command, args, { stdio: browser === "chrome" && process.env.BROWSER_LOG ? "inherit" : "ignore" });
+      child.on("error", error => { console.error(error.message); finish(1); });
     }
   } catch (error) { if (!closing) { console.error(`FAIL ${error.message}`); finish(1); } }
 });
