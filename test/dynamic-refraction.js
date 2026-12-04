@@ -47,25 +47,38 @@ export async function checkDynamicRefraction(check) {
     check("dynamic-only refraction bends the grid at the edge and preserves the center", edgeDelta > 40 && middleDelta <= 1);
     check("physical RGB follows dynamic bending with ordinary refraction disabled", edgeColor >= 8);
 
-    renderer.draw = function(job) {
-      return draw.call(this, job.target.canvas === canvas ? { ...job, diagnostic: 2 } : job);
-    };
-    glass.invalidate();
-    await nextFrame();
-    const patterned = capture();
     const c = source.getContext("2d");
     c.fillStyle = "#717171";
     c.fillRect(0, 0, scene.width, scene.height);
     glass.invalidate();
     await nextFrame();
     const flat = capture();
-    let patternShift = 0, flatShift = 0;
+    let flatError = 0;
     for (let i = 0; i < flat.length; i += 4) {
       if (flat[i + 3] < 254) continue;
-      patternShift = Math.max(patternShift, Math.abs(patterned[i] - 128), Math.abs(patterned[i + 1] - 128));
-      flatShift = Math.max(flatShift, Math.abs(flat[i] - 128), Math.abs(flat[i + 1] - 128));
+      flatError = Math.max(flatError, Math.abs(flat[i] - 113), Math.abs(flat[i + 1] - 113), Math.abs(flat[i + 2] - 113));
     }
-    check("dynamic refraction responds to backdrop changes and vanishes on a flat source", patternShift > 5 && flatShift <= 1);
+    check("physical dynamic glass leaves an achromatic flat backdrop without a rim", flatError <= 1);
+
+    renderer.draw = function(job) {
+      return draw.call(this, job.target.canvas === canvas ? { ...job, diagnostic: 2 } : job);
+    };
+    glass.invalidate();
+    await nextFrame();
+    const spread = pixels => {
+      let count = 0;
+      for (let i = 0; i < pixels.length; i += 4) {
+        if (pixels[i + 3] >= 254 && Math.max(Math.abs(pixels[i] - 128), Math.abs(pixels[i + 1] - 128)) > 5) count++;
+      }
+      return count / scale ** 2;
+    };
+    const panel = spread(capture());
+    glass.style.height = "26px";
+    glass.setAttribute("morph", "0");
+    await nextFrame();
+    const capsule = spread(capture());
+    check("dynamic depth follows a shape resize through the same diagnostic rays", capsule > 10 && panel > capsule * 1.15);
+
   } finally {
     renderer.draw = draw;
     host.remove();

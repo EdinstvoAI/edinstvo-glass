@@ -176,11 +176,13 @@ Open `/demo/dispersion.html` on the local demo server to compare Off, Artistic a
 ### Dynamic edge
 
 Set `refraction="0"` with `dynamic-refraction="0.9"` to bend the bevel
-using local backdrop contrast. The motion follows changes in the source.
-The center stays clear at `frost="0"`. Physical and artistic dispersion
-follow the dynamic bend when enabled. Use a subtle tint, a neutral
-directional highlight and `--glass-shadow` for separation on photos.
-These settings leave the ordinary refraction control available.
+through the same Snell rays as ordinary refraction. Its bevel depth is
+bounded by the current shape and thickness, and changes as the shape
+morphs. The center stays clear at `frost="0"`. The dynamic-only material
+uses `dispersion-mode="physical"` in the example and derives its highlight and
+reflection from the same surface normal. For separation on photos, use a
+subtle tint and `--glass-shadow`. The ordinary refraction control and
+legacy dispersion modes remain available to existing integrations.
 
 ```html
 <edinstvo-glass source="#scene" refraction="0" dynamic-refraction="0.9"

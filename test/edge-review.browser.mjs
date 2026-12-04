@@ -134,7 +134,7 @@ async function performance(frame) {
 
 try {
   for (const dpr of process.env.EDGE_QUICK ? [1] : [1, 2]) {
-    const page = await browser.newPage({ viewport: { width: 1040, height: 590 }, deviceScaleFactor: dpr });
+    const page = await browser.newPage({ viewport: { width: 1040, height: 784 }, deviceScaleFactor: dpr });
     for (const mode of ["off", "geometry", "color", "material"]) {
       const frames = await ready(page, mode);
       await page.screenshot({ path: join(output, `dpr${dpr}-${mode}.png`) });
@@ -204,7 +204,7 @@ try {
   if (process.env.EDGE_RECORD) {
     const scratch = await mkdtemp(join(tmpdir(), "glass-edge-motion-"));
     try {
-      const page = await browser.newPage({ viewport: { width: 1040, height: 590 }, deviceScaleFactor: 1 });
+      const page = await browser.newPage({ viewport: { width: 1040, height: 784 }, deviceScaleFactor: 1 });
       await page.clock.install();
       const frames = await ready(page, "geometry");
       await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 100);

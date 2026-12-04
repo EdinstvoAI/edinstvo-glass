@@ -41,6 +41,9 @@ function paint() {
       c.fillStyle = "#101521";
       c.fillRect(0, 0, width, height);
       c.drawImage(photo, (width - size) / 2 - movement, -87 + movement, size, size);
+    } else if (kind === "solid") {
+      c.fillStyle = "#65717e";
+      c.fillRect(0, 0, width, height);
     } else {
       c.fillStyle = "#121212";
       c.fillRect(0, 0, width, height);

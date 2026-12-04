@@ -6,7 +6,7 @@ import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const types = { ".html": "text/html", ".js": "text/javascript" };
+const types = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg" };
 const browser = process.argv[2] ?? "safari";
 
 const open = (url) => ({
@@ -89,7 +89,8 @@ const server = createServer((request, response) => {
 });
 
 server.listen(0, "127.0.0.1", async () => {
-  const url = `http://127.0.0.1:${server.address().port}/test/capture.html`;
+  const page = process.env.GLASS_GUI_REVIEW ? "edge-review-safari.html" : "capture.html";
+  const url = `http://127.0.0.1:${server.address().port}/test/${page}`;
   try {
     if (browser === "chrome") await chromeSession(url);
     else if (browser === "safari" && process.env.CI) await safariSession(url);

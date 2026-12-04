@@ -118,43 +118,35 @@ void main() {
   float haloLod = log2(max(28.0 * uDpr * texels, 1.0));
   vec3 halo = textureLod(uBackdrop, toUv(px), haloLod).rgb;
 
+  bool dynamicOnly = uFlow > 0.0 && uRefraction <= 0.0;
   float mask = 1.0 - smoothstep(-0.75, 0.75, d);
-  float spill = exp(-max(d, 0.0) / (uPad * 0.3)) * uBloom * 0.4 * uLight;
+  float spill = dynamicOnly ? 0.0 : exp(-max(d, 0.0) / (uPad * 0.3)) * uBloom * 0.4 * uLight;
   vec3 spillColor = mix(halo, vec3(1.0), 0.6);
 
-  float band = min(mix(max(uDepth * uDpr, 1.0), uPeak, uSplay * uSplay), uPeak);
+  float baseBand = min(mix(max(uDepth * uDpr, 1.0), uPeak, uSplay * uSplay), uPeak);
+  // Dynamic depth follows the current shape and thickness, including during a morph.
+  float dynamicBand = min(uPeak * 0.76, max(baseBand, min(uThickness * uDpr, baseBand * 1.35)));
+  float band = max(mix(baseBand, dynamicBand, uFlow), 0.001);
   float s = 1.0 - clamp(f.y / band, 0.0, 1.0);
-  float height = sqrt(max(1.0 - s * s, 0.0));
+  float profile = mix(s, 0.9 * s * s * (3.0 - 2.0 * s), uFlow);
+  float height = sqrt(max(1.0 - profile * profile, 0.0));
   float e = uDpr;
   vec2 slope = vec2(field(px - vec2(e, 0.0)).y - field(px + vec2(e, 0.0)).y, field(px - vec2(0.0, e)).y - field(px + vec2(0.0, e)).y);
   vec2 gradient = slope / (2.0 * e);
   vec2 g = gradient / sqrt(dot(gradient, gradient) + 0.04);
   float bevelHeight = min(uThickness * uDpr * 0.5, band);
-  vec3 n = normalize(vec3(gradient * s / sqrt(max(1.0 - s * s, 0.0025)) * bevelHeight / band, 1.0));
+  vec3 n = normalize(vec3(gradient * profile / sqrt(max(1.0 - profile * profile, 0.0025)) * bevelHeight / band, 1.0));
 
-  vec3 ray = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor);
+  vec3 incident = vec3(0.0, 0.0, -1.0);
+  vec3 ray = refract(incident, n, 1.0 / uIor);
   float opticalPath = uThickness * uDpr - bevelHeight * (1.0 - height) * 0.25;
-  vec2 refractionShift = ray.xy / max(-ray.z, 0.25) * opticalPath * uRefraction * uAppear;
-  vec2 flowShift = vec2(0.0);
-  if (uFlow > 0.0 && s > 0.0) {
-    float reach = 14.0 * uDpr;
-    float lod = log2(max(8.0 * uDpr * texels, 1.0));
-    vec2 lean = vec2(
-      dot(vec3(0.6, 0.15, 0.25), textureLod(uBackdrop, toUv(px + vec2(reach, 0.0)), lod).rgb - textureLod(uBackdrop, toUv(px - vec2(reach, 0.0)), lod).rgb),
-      dot(vec3(0.6, 0.15, 0.25), textureLod(uBackdrop, toUv(px + vec2(0.0, reach)), lod).rgb - textureLod(uBackdrop, toUv(px - vec2(0.0, reach)), lod).rgb)
-    );
-    lean /= 1.0 + length(lean) * 1.5;
-    // Keep contrast-driven bending on the bevel and soften the very outer edge.
-    float edge = smoothstep(0.0, 0.68, s) * (1.0 - 0.22 * smoothstep(0.72, 1.0, s));
-    vec2 direction = mix(lean, -g * length(lean), 0.72);
-    flowShift = direction * (opticalPath * uFlow * 1.8 * edge * uAppear);
-  }
-  vec2 bend = refractionShift + flowShift;
+  float travel = opticalPath * max(uRefraction, uFlow) * uAppear;
+  vec2 bend = ray.xy / max(-ray.z, 0.25) * travel;
   vec2 shift = bend;
 
   vec2 fromTouch = px - uTouch.xy;
   float reach = 90.0 * uDpr;
-  float touch = exp(-dot(fromTouch, fromTouch) / (reach * reach)) * uTouch.z;
+  float touch = dynamicOnly ? 0.0 : exp(-dot(fromTouch, fromTouch) / (reach * reach)) * uTouch.z;
   shift -= fromTouch * touch * 0.12;
   if (uDiagnostic == 1) { outColor = vec4((n * 0.5 + 0.5) * mask, mask); return; }
   if (uDiagnostic == 2) { outColor = vec4(vec3(shift / max(uThickness * uDpr, 1.0) * 0.5 + 0.5, 0.5) * mask, mask); return; }
@@ -170,14 +162,10 @@ void main() {
     float cauchyB = 0.16 * uDispersion * smoothstep(1.0, 1.25, uIor);
     float redIor = max(1.0, uIor + cauchyB * (1.0 / (0.610 * 0.610) - 1.0 / (0.550 * 0.550)));
     float blueIor = uIor + cauchyB * (1.0 / (0.460 * 0.460) - 1.0 / (0.550 * 0.550));
-    vec3 redRay = refract(vec3(0,0,-1), n, 1.0 / redIor);
-    vec3 blueRay = refract(vec3(0,0,-1), n, 1.0 / blueIor);
-    vec2 factor = vec2(opticalPath * uRefraction * uAppear);
-    vec2 redShift = redRay.xy / max(-redRay.z, 0.25) * factor;
-    vec2 blueShift = blueRay.xy / max(-blueRay.z, 0.25) * factor;
-    float flowScale = 1.0 / max(uIor - 1.0, 0.25);
-    vec2 redOffset = redShift - refractionShift + flowShift * ((redIor - uIor) * flowScale);
-    vec2 blueOffset = blueShift - refractionShift + flowShift * ((blueIor - uIor) * flowScale);
+    vec3 redRay = refract(incident, n, 1.0 / redIor);
+    vec3 blueRay = refract(incident, n, 1.0 / blueIor);
+    vec2 redOffset = redRay.xy / max(-redRay.z, 0.25) * travel - bend;
+    vec2 blueOffset = blueRay.xy / max(-blueRay.z, 0.25) * travel - bend;
     float chromaScale = min(1.0, 1.25 * uDpr / max(length(blueOffset - redOffset), 0.001));
     redOffset *= chromaScale;
     blueOffset *= chromaScale;
@@ -190,39 +178,47 @@ void main() {
   col = mix(vec3(dot(col, vec3(0.2126, 0.7152, 0.0722))), col, 1.08);
   col = mix(uTint, col, uTransparency);
   col = col * (1.0 + uLift) + uLift * 0.12;
-  col += halo * uBloom * 0.22 * s;
+  if (!dynamicOnly) col += halo * uBloom * 0.22 * s;
 
   float facing = dot(n.xy, uLightDir);
-  vec2 centered = (px - uCanvas * 0.5) / (uCanvas * 0.5);
-  float lit = max((facing + uLightSoftness) / (1.0 + uLightSoftness), 0.0);
-  col *= mix(vec3(1.0), uLightColor, uLight * 0.35);
-  float aimed = 1.0 - uLightDiffusion * 0.6;
-  col += uLight * uLightColor * ((lit * 0.3 + dot(centered, uLightDir) * 0.03) * aimed + uLightDiffusion * 0.1);
-  col *= 1.0 - uLight * max(-facing, 0.0) * 0.2 * (1.0 - uLightSoftness) * (1.0 - uLightDiffusion);
-
   float toward = dot(g, uLightDir);
   vec3 lightVector = normalize(vec3(uLightDir, 1.0));
-  vec3 halfVector = normalize(lightVector + vec3(0.0, 0.0, 1.0));
+  vec3 halfVector = normalize(lightVector - incident);
   float highlight = pow(max(dot(n, halfVector), 0.0), mix(160.0, 12.0, uLightSoftness));
-  col += uGlint * uLight * uLightColor * highlight * (1.0 - uLightDiffusion * 0.5);
+  vec3 direct = uGlint * uLight * uLightColor * highlight * (1.0 - uLightDiffusion * 0.5);
 
-  if (uReflection > 0.0) {
-    vec3 reflectedRay = reflect(vec3(0.0, 0.0, -1.0), n);
-    vec2 environmentPoint = px + reflectedRay.xy * (band + uThickness * uDpr);
-    vec3 around = textureLod(uBackdrop, toUv(environmentPoint), haloLod * uFrost).rgb;
-    float shine = 0.8 + uLight * (0.2 + 0.6 * toward);
-    vec3 mirrored = clamp(around * mix(vec3(1.0), uLightColor, 0.6) * shine, 0.0, 1.0);
+  if (!dynamicOnly) {
+    vec2 centered = (px - uCanvas * 0.5) / (uCanvas * 0.5);
+    float lit = max((facing + uLightSoftness) / (1.0 + uLightSoftness), 0.0);
+    col *= mix(vec3(1.0), uLightColor, uLight * 0.35);
+    float aimed = 1.0 - uLightDiffusion * 0.6;
+    col += uLight * uLightColor * ((lit * 0.3 + dot(centered, uLightDir) * 0.03) * aimed + uLightDiffusion * 0.1);
+    col *= 1.0 - uLight * max(-facing, 0.0) * 0.2 * (1.0 - uLightSoftness) * (1.0 - uLightDiffusion);
+    col += direct;
+  }
+
+  if (uReflection > 0.0 || (dynamicOnly && uGlint * uLight > 0.0)) {
     float cosI = max(n.z, 0.00001);
     float cosT = sqrt(max(0.0, 1.0 - (1.0 - cosI * cosI) / (uIor * uIor)));
     float parallel = (uIor * cosI - cosT) / max(uIor * cosI + cosT, 0.00001);
     float perpendicular = (cosI - uIor * cosT) / max(cosI + uIor * cosT, 0.00001);
     float fresnel = uIor <= 1.00001 ? 0.0 : (parallel * parallel + perpendicular * perpendicular) * 0.5;
-    col = mix(col, mirrored, uReflection * fresnel);
+    if (uReflection > 0.0) {
+      vec3 reflectedRay = reflect(incident, n);
+      vec2 environmentPoint = px + reflectedRay.xy * (band + uThickness * uDpr);
+      vec3 around = textureLod(uBackdrop, toUv(environmentPoint), haloLod * uFrost).rgb;
+      float shine = dynamicOnly ? 1.0 : 0.8 + uLight * (0.2 + 0.6 * toward);
+      vec3 tintLight = dynamicOnly ? vec3(1.0) : mix(vec3(1.0), uLightColor, 0.6);
+      col = mix(col, clamp(around * tintLight * shine, 0.0, 1.0), uReflection * fresnel);
+    }
+    if (dynamicOnly) col += direct * (4.0 * fresnel);
   }
 
-  float stroke = max(uStrokeThickness * uDpr, 0.001);
-  float line = smoothstep(-1.6 * stroke, -0.6 * stroke, d) * step(0.001, uStrokeThickness);
-  col += uRim * uLightColor * line * (0.18 + 0.82 * toward * toward);
+  if (!dynamicOnly) {
+    float stroke = max(uStrokeThickness * uDpr, 0.001);
+    float line = smoothstep(-1.6 * stroke, -0.6 * stroke, d) * step(0.001, uStrokeThickness);
+    col += uRim * uLightColor * line * (0.18 + 0.82 * toward * toward);
+  }
   col += touch * (0.16 + halo * 0.3);
 
   vec3 inside = clamp(col, 0.0, 1.0) * mask;
