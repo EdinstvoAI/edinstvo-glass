@@ -27,71 +27,77 @@
   const pixels = (canvas) => canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height).data;
   const dark = (canvas) => { const data = pixels(canvas); let count = 0; for (let i = 0; i < data.length; i += 4) if (data[i + 3] > 200 && data[i] < 80) count++; return count; };
   const at = (canvas, x, y) => [...canvas.getContext("2d").getImageData(Math.round(x * (canvas.width - 1)), Math.round(y * (canvas.height - 1)), 1, 1).data];
+  let captured;
   const shot = (element, content) => new Promise((done, fail) => {
     const look = () => { try { const canvas = captured(element, content, look); if (canvas) done(canvas); } catch (error) { fail(error); } };
     look();
     setTimeout(() => fail(new Error("timed out")), 8000);
   });
   const query = new URLSearchParams(location.search);
-  if (query.get("case") === "recovery") {
-    let error = null;
+  const selectedCase = query.get("case");
+  let error = null;
+  if (selectedCase === "recovery" || selectedCase === "motion") {
     try {
-      await import(query.get("baseline") === "1.1.6" ? "/dist/releases/1.1.6/define.js" : "/dist/define.js");
-      const { checkRecovery } = await import("/test/recovery.js");
-      await checkRecovery(check, wait);
+      await import(query.get("baseline") === "1.1.6" ? "/demo/releases/1.1.6/define.js" : "/dist/define.js");
+      if (selectedCase === "recovery") {
+        const { checkRecovery } = await import("/test/recovery.js");
+        await checkRecovery(check, wait);
+      } else {
+        const { checkMotion } = await import("/test/motion.js");
+        await checkMotion(check, wait);
+      }
     } catch (reason) { error = [String(reason), reason?.stack].filter(Boolean).join("\n"); }
-    window.result = { agent: navigator.userAgent, webgl, notes, checks, error };
-    await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
   } else {
-  let error = null, captured;
-  try {
-    ({ captured } = await import("/dist/capture.js"));
-    const text = document.querySelector("#text");
-    const before = dark(await shot(text, true));
-    check("reads page text", before > 100);
-    text.textContent = "";
-    await wait(800);
-    check("sees the page change", dark(await shot(text, true)) < before / 4);
-    const gradient = await shot(document.querySelector("#gradient"), false);
-    const [left, right] = [at(gradient, 0.02, 0.5), at(gradient, 0.98, 0.5)];
-    check("reads css gradients", left[0] > 200 && left[2] < 60 && right[2] > 200 && right[0] < 60);
+    try {
+      ({ captured } = await import("/dist/capture.js"));
+      const text = document.querySelector("#text");
+      const before = dark(await shot(text, true));
+      check("reads page text", before > 100);
+      text.textContent = "";
+      await wait(800);
+      check("sees the page change", dark(await shot(text, true)) < before / 4);
+      const gradient = await shot(document.querySelector("#gradient"), false);
+      const [left, right] = [at(gradient, 0.02, 0.5), at(gradient, 0.98, 0.5)];
+      check("reads css gradients", left[0] > 200 && left[2] < 60 && right[2] > 200 && right[0] < 60);
 
-    await import("/dist/define.js");
-    await wait(1200);
-    check("glass stays on webgl", !webgl || document.querySelector("#page edinstvo-glass").dataset.engine === "webgl");
-    if (webgl) {
-      const { checkRecovery } = await import("/test/recovery.js");
-      await checkRecovery(check, wait);
-      const { checkBackdrop } = await import("/test/backdrop.js");
-      await checkBackdrop(check, wait);
-      const { checkLayers } = await import("/test/layers.js");
-      await checkLayers(check, wait);
-      const { checkMergeBlur } = await import("/test/merge-blur.js");
-      await checkMergeBlur(check, wait);
-      const { checkAdaptation } = await import("/test/adaptation.js");
-      await checkAdaptation(check, wait);
-      const { checkGeometry } = await import("/test/geometry.js");
-      await checkGeometry(check, wait);
-      const { checkRendering } = await import("/test/rendering.js");
-      await checkRendering(check, wait);
-    }
-  } catch (reason) { error = [String(reason), reason?.stack].filter(Boolean).join("\n"); }
-  try {
-    const decode = HTMLImageElement.prototype.decode;
-    HTMLImageElement.prototype.decode = () => Promise.reject(new Error("refused"));
-    const glass = document.createElement("edinstvo-glass");
-    const target = document.createElement("div");
-    target.id = "refused"; target.className = "box"; target.textContent = "x";
-    document.body.append(target);
-    glass.setAttribute("source", "#refused");
-    glass.style.cssText = "width:80px;height:80px;position:fixed;top:0;left:0";
-    document.body.append(glass);
-    await wait(1200);
-    HTMLImageElement.prototype.decode = decode;
-    check("falls back to css when refused", glass.dataset.engine === "css");
-  } catch (reason) { error ??= [String(reason), reason?.stack].filter(Boolean).join("\n"); }
-  HTMLCanvasElement.prototype.getContext = getContext;
-  window.result = { agent: navigator.userAgent, webgl, notes, checks, error };
-  await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
+      await import("/dist/define.js");
+      await wait(1200);
+      check("glass stays on webgl", !webgl || document.querySelector("#page edinstvo-glass").dataset.engine === "webgl");
+      if (webgl) {
+        const { checkRecovery } = await import("/test/recovery.js");
+        await checkRecovery(check, wait);
+        const { checkMotion } = await import("/test/motion.js");
+        await checkMotion(check, wait);
+        const { checkBackdrop } = await import("/test/backdrop.js");
+        await checkBackdrop(check, wait);
+        const { checkLayers } = await import("/test/layers.js");
+        await checkLayers(check, wait);
+        const { checkMergeBlur } = await import("/test/merge-blur.js");
+        await checkMergeBlur(check, wait);
+        const { checkAdaptation } = await import("/test/adaptation.js");
+        await checkAdaptation(check, wait);
+        const { checkGeometry } = await import("/test/geometry.js");
+        await checkGeometry(check, wait);
+        const { checkRendering } = await import("/test/rendering.js");
+        await checkRendering(check, wait);
+      }
+    } catch (reason) { error = [String(reason), reason?.stack].filter(Boolean).join("\n"); }
+    try {
+      const decode = HTMLImageElement.prototype.decode;
+      HTMLImageElement.prototype.decode = () => Promise.reject(new Error("refused"));
+      const glass = document.createElement("edinstvo-glass");
+      const target = document.createElement("div");
+      target.id = "refused"; target.className = "box"; target.textContent = "x";
+      document.body.append(target);
+      glass.setAttribute("source", "#refused");
+      glass.style.cssText = "width:80px;height:80px;position:fixed;top:0;left:0";
+      document.body.append(glass);
+      await wait(1200);
+      HTMLImageElement.prototype.decode = decode;
+      check("falls back to css when refused", glass.dataset.engine === "css");
+    } catch (reason) { error ??= [String(reason), reason?.stack].filter(Boolean).join("\n"); }
   }
+  HTMLCanvasElement.prototype.getContext = getContext;
+  window.result = { agent: navigator.userAgent, webgl, notes, checks, error, dpr: devicePixelRatio, metrics: window.renderMetrics };
+  if (query.get("report") !== "local") await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
 </script>

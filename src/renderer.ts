@@ -15,7 +15,8 @@ export interface DrawJob {
   forms: Float32Array;
   count: number;
   peak: number;
-  appear: number;
+  lensing: number;
+  visibility: number;
   touch: readonly [number, number, number];
   dpr: number;
   uvOrigin: readonly [number, number];
@@ -28,7 +29,7 @@ export interface DrawJob {
   diagnostic?: 0 | 1 | 2;
 }
 
-const uniformNames = ["uBoxes", "uForms", "uCount", "uCanvas", "uUvOrigin", "uUvPerPx", "uTexSize", "uLightDir", "uLightColor", "uLightSoftness", "uLightDiffusion", "uReflection", "uFlow", "uTint", "uTouch", "uViewY", "uPad", "uDpr", "uPeak", "uAppear", "uLight", "uTransparency", "uThickness", "uRefraction", "uDepth", "uDispersion", "uFrost", "uSplay", "uBloom", "uGlint", "uRim", "uLift"] as const;
+const uniformNames = ["uBoxes", "uForms", "uCount", "uCanvas", "uUvOrigin", "uUvPerPx", "uTexSize", "uLightDir", "uLightColor", "uLightSoftness", "uLightDiffusion", "uReflection", "uFlow", "uTint", "uTouch", "uViewY", "uPad", "uDpr", "uPeak", "uLensing", "uVisibility", "uLight", "uTransparency", "uThickness", "uRefraction", "uDepth", "uDispersion", "uFrost", "uSplay", "uBloom", "uGlint", "uRim", "uLift"] as const;
 const maxTextures = 32;
 const maxTextureBytes = 64 * 1024 * 1024;
 const maxTextureSide = 4096;
@@ -316,7 +317,8 @@ export class Renderer {
     gl.uniform4fv(u.uForms, job.forms);
     gl.uniform1i(u.uCount, job.count);
     gl.uniform1f(u.uPeak, job.peak);
-    gl.uniform1f(u.uAppear, job.appear);
+    gl.uniform1f(u.uLensing, job.lensing);
+    gl.uniform1f(u.uVisibility, job.visibility);
     gl.uniform3f(u.uTouch, job.touch[0], job.touch[1], job.touch[2]);
     gl.uniform2f(u.uUvOrigin, job.uvOrigin[0], job.uvOrigin[1]);
     gl.uniform2f(u.uUvPerPx, job.uvPerPixel[0], job.uvPerPixel[1]);

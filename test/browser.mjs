@@ -1,8 +1,7 @@
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, statSync, mkdtempSync, rmSync } from "node:fs";
+import { createReadStream, existsSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createServer as createSocketServer } from "node:net";
-import { tmpdir } from "node:os";
 import { extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -10,32 +9,35 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 const types = { ".html": "text/html", ".js": "text/javascript" };
 const browser = process.argv[2] ?? "safari";
 
-const chromeProfile = browser === "chrome" ? mkdtempSync(join(tmpdir(), "glass-chrome-")) : "";
-
 const open = (url) => ({
-  chrome: [process.env.CHROME_BIN ?? "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome", [
-    "--headless", "--no-first-run", "--disable-background-networking", "--enable-unsafe-swiftshader", "--window-size=1280,900",
-    `--force-device-scale-factor=${process.env.DPR ?? 1}`, `--user-data-dir=${chromeProfile}`, url,
-  ]],
   safari: ["open", ["-a", "Safari", url]],
   firefox: ["firefox", ["--headless", url]],
 })[browser];
 
-let child, driverUrl, driverSession, closing = false;
+let child, chromium, driverUrl, driverSession, closing = false;
 const finish = async (code) => {
   if (closing) return;
   closing = true;
   if (driverSession) await fetch(`${driverUrl}/session/${driverSession}`, { method: "DELETE", signal: AbortSignal.timeout(3000) }).catch(() => {});
-  if (child && child.exitCode === null && child.signalCode === null) {
-    await new Promise(resolve => {
-      const timeout = setTimeout(resolve, 2000);
-      child.once("close", () => { clearTimeout(timeout); resolve(); });
-      child.kill();
-    });
-  }
-  if (chromeProfile) rmSync(chromeProfile, { recursive: true, force: true, maxRetries: 3 });
+  await chromium?.close();
+  child?.kill();
   process.exit(code);
 };
+
+async function chromeSession(url) {
+  const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+  chromium = await playwright.chromium.launch({
+    executablePath: process.env.CHROME_BIN,
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  const page = await chromium.newPage({
+    viewport: { width: 1280, height: 900 },
+    deviceScaleFactor: Number(process.env.DPR) || 1,
+    reducedMotion: process.env.REDUCED_MOTION ? "reduce" : "no-preference",
+  });
+  page.on("pageerror", error => console.error(error.message));
+  await page.goto(url);
+}
 
 async function safariSession(url) {
   const reserve = createSocketServer();
@@ -72,7 +74,10 @@ const server = createServer((request, response) => {
     request.on("data", (part) => (body += part));
     request.on("end", () => {
       response.end();
-      const { agent, webgl, notes, checks, error } = JSON.parse(body);
+      const result = JSON.parse(body);
+      if (chromium) result.browserVersion = chromium.version();
+      if (process.env.GLASS_RESULT) writeFileSync(process.env.GLASS_RESULT, JSON.stringify(result, null, 2) + "\n");
+      const { agent, webgl, notes, checks, error } = result;
       console.log(agent, webgl ? "with WebGL 2" : "without WebGL 2");
       for (const note of notes) console.log(`note: ${note}`);
       for (const [name, passed] of Object.entries(checks)) console.log(`${passed ? "ok  " : "FAIL"} ${name}`);
@@ -88,12 +93,15 @@ const server = createServer((request, response) => {
 });
 
 server.listen(0, "127.0.0.1", async () => {
-  const url = `http://127.0.0.1:${server.address().port}/test/capture.html`;
+  const url = new URL(`http://127.0.0.1:${server.address().port}/test/capture.html`);
+  if (process.env.GLASS_CASE) url.searchParams.set("case", process.env.GLASS_CASE);
+  if (process.env.GLASS_BASELINE) url.searchParams.set("baseline", process.env.GLASS_BASELINE);
   try {
-    if (browser === "safari" && process.env.CI) await safariSession(url);
+    if (browser === "chrome") await chromeSession(url.href);
+    else if (browser === "safari" && process.env.CI) await safariSession(url.href);
     else {
-      const [command, args] = open(url);
-      child = spawn(command, args, { stdio: browser === "chrome" && process.env.BROWSER_LOG ? "inherit" : "ignore" });
+      const [command, args] = open(url.href);
+      child = spawn(command, args, { stdio: "ignore" });
       child.on("error", error => { console.error(error.message); finish(1); });
     }
   } catch (error) { if (!closing) { console.error(`FAIL ${error.message}`); finish(1); } }

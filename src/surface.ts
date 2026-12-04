@@ -18,6 +18,11 @@ export interface GlassOptions {
 }
 
 const pad = 32;
+function appearanceRamp(value: number, end: number) {
+  const phase = Math.max(0, Math.min(1, value / end));
+  return phase * phase * (3 - 2 * phase);
+}
+
 const surfaces = new Set<GlassSurface>();
 let scene: MaterialLayer = {};
 let sceneMaterial: MaterialLayer = {};
@@ -81,7 +86,7 @@ function listen() {
   addEventListener("scroll", nudgeAll, { capture: true, passive: true });
   addEventListener("resize", nudgeAll, { passive: true });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyleAll);
-  for (const query of ["(prefers-contrast: more)", "(prefers-reduced-transparency: reduce)", "(forced-colors: active)"]) matchMedia(query).addEventListener("change", restyleAll);
+  for (const query of ["(prefers-reduced-motion: reduce)", "(prefers-contrast: more)", "(prefers-reduced-transparency: reduce)", "(forced-colors: active)"]) matchMedia(query).addEventListener("change", restyleAll);
   new MutationObserver(restyleAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   if (Renderer.shared) Renderer.shared.onContextChange = () => {
     for (const surface of surfaces) surface.retry();
@@ -95,6 +100,7 @@ export class GlassSurface {
   private visibility = new IntersectionObserver(([entry]) => {
     this.visible = entry.isIntersecting;
     if (this.visible) this.invalidate();
+    else this.finishAppearance();
   });
   private visible = true;
   private forced = true;
@@ -102,7 +108,11 @@ export class GlassSurface {
   private live = false;
   private connected = false;
   private failed = false;
-  private readonly backdropReady = () => this.retry();
+  private retryCapture = false;
+  private readonly backdropReady = () => {
+    this.failed = false;
+    this.invalidate();
+  };
   private signature = "";
   private material = resolveMaterial();
   private lightColor: readonly [number, number, number] = [1, 1, 1];
@@ -137,8 +147,8 @@ export class GlassSurface {
     surfaces.add(this);
     this.visibility.observe(this.host);
     if (!this.group) this.track(this.host);
-    if (this.options.appear) {
-      this.appear.value = 0;
+    if (this.options.appear && this.appear.target === 1) {
+      this.appear.snap(0);
       this.appear.target = 1;
     }
     this.restyle();
@@ -151,6 +161,7 @@ export class GlassSurface {
     this.host.style.removeProperty("--glass-foreground");
     delete this.host.dataset.glassContrast;
     this.connected = false;
+    this.finishAppearance();
     this.clearFrame();
     surfaces.delete(this);
     this.resize.disconnect();
@@ -177,35 +188,57 @@ export class GlassSurface {
   }
 
   set(options: GlassOptions) {
-    if ("source" in options && options.source !== this.options.source) this.failed = false;
+    if ("source" in options && options.source !== this.options.source) this.retry();
     this.options = { ...this.options, ...options };
     if (this.connected) this.restyle();
   }
 
   show() {
-    return this.fade(1);
+    return this.transitionTo(1);
   }
 
   hide() {
-    return this.fade(0);
+    return this.transitionTo(0);
   }
 
-  private fade(target: number) {
+  private transitionTo(target: number) {
+    this.resolveAppearance();
     this.appear.target = target;
+    if (this.reduced || this.forcedColors || this.failed || !this.connected || !this.visible || this.appear.settled) {
+      this.finishAppearance();
+      this.invalidate();
+      return Promise.resolve();
+    }
     this.invalidate();
-    return new Promise<void>((resolve) => {
-      this.settle = resolve;
-    });
+    return new Promise<void>((resolve) => { this.settle = resolve; });
+  }
+
+  private resolveAppearance() {
+    this.settle?.();
+    this.settle = null;
+  }
+
+  private applyAppearance() {
+    const hidden = this.appear.settled && this.appear.target === 0;
+    this.host.toggleAttribute("data-glass-hidden", hidden);
+    const visibility = appearanceRamp(this.appear.value, 0.24).toFixed(3);
+    if (this.host.style.getPropertyValue("--glass-visibility") !== visibility) this.host.style.setProperty("--glass-visibility", visibility);
+  }
+
+  private finishAppearance() {
+    this.appear.snap(this.appear.target);
+    this.applyAppearance();
+    this.resolveAppearance();
   }
 
   invalidate() {
     this.forced = true;
-    wake();
+    if (this.connected) wake();
   }
 
   retry() {
-    this.failed = false;
-    this.invalidate();
+    this.retryCapture = true;
+    this.backdropReady();
   }
 
   nudge() {
@@ -255,7 +288,8 @@ export class GlassSurface {
     const base = resolveMotion(this.options.motion, readMotion(this.host));
     for (const shape of this.shapes.values()) {
       const { element } = shape;
-      shape.motion = this.reduced ? still : element === this.host ? base : resolveMotion(base, readMotion(element));
+      const motion = element === this.host ? base : resolveMotion(base, readMotion(element));
+      shape.motion = this.reduced ? { ...still, merge: motion.merge } : motion;
       shape.radius = cornerRadius(getComputedStyle(element).borderTopLeftRadius, element.offsetWidth, element.offsetHeight);
       shape.geometry = readGeometry(element, this.options.geometry);
       shape.aspect = element.offsetWidth / Math.max(1, element.offsetHeight);
@@ -284,21 +318,24 @@ export class GlassSurface {
       shape.read(shape.element.getBoundingClientRect(), this.moved, grow);
       shape.step(dt);
     }
+    const previousAppearance = this.appear.value;
     if (this.reduced) this.appear.snap(this.appear.target);
     else this.appear.step(dt);
-    this.host.style.setProperty("--glass-appear", this.appear.value.toFixed(3));
-    if (this.appear.settled && this.settle) {
-      this.settle();
-      this.settle = null;
-    }
+    this.applyAppearance();
+    const appearanceChanged = previousAppearance !== this.appear.value;
 
     const list = this.layout();
-    if (!list.length) return false;
+    if (!list.length) {
+      this.finishAppearance();
+      return false;
+    }
     const forced = this.forced;
     this.forced = false;
     let backdrop: Backdrop | null = null;
+    const retryCapture = this.retryCapture;
+    this.retryCapture = false;
     try {
-      backdrop = resolveBackdrop(this.host, rect, this.options.source ?? "auto", this.backdropReady);
+      backdrop = resolveBackdrop(this.host, rect, this.options.source ?? "auto", this.backdropReady, retryCapture);
       this.diagnostic("glassBackdrop", backdrop ? `${backdrop.kind} ${backdrop.width}×${backdrop.height}` : "");
       if (!backdrop) {
         this.fallBack("Waiting for the backdrop to load.");
@@ -308,11 +345,12 @@ export class GlassSurface {
       const moving = this.moving;
       const signature = `${rect.left},${rect.top},${rect.width},${rect.height},${backdrop.map.x},${backdrop.map.y},${backdrop.map.w},${backdrop.map.h}`;
       this.moved = false;
-      if (!forced && !moving && !this.live && signature === this.signature) return false;
+      if (!forced && !appearanceChanged && !moving && !this.live && signature === this.signature) return false;
       this.paint(backdrop, rect, list, dt);
       this.signature = signature;
       delete this.host.dataset.glassFallback;
       this.setEngine("webgl");
+      if (this.appear.settled) this.resolveAppearance();
     } catch (error) {
       if (!backdrop) this.diagnostic("glassBackdrop", "");
       this.fallBack(error instanceof Error ? error.message : String(error));
@@ -322,7 +360,7 @@ export class GlassSurface {
   }
 
   private layout() {
-    const scale = 0.84 + 0.16 * this.appear.value;
+    const scale = 0.72 + 0.28 * Math.max(0, this.appear.value);
     const list: ShapeBox[] = [];
     for (const shape of this.shapes.values()) {
       const box = shape.box(scale);
@@ -460,7 +498,8 @@ export class GlassSurface {
       paths,
       count: list.length,
       peak: Math.max(peak, 1),
-      appear: Math.max(this.appear.value, 0),
+      lensing: appearanceRamp(this.appear.value, 1),
+      visibility: appearanceRamp(this.appear.value, 0.24),
       touch: [((shape?.touchX ?? 0) - left) * dpr, ((shape?.touchY ?? 0) - top) * dpr, strength],
       dpr,
       uvOrigin: origin,
@@ -501,6 +540,7 @@ export class GlassSurface {
 
   private fallBack(reason: string) {
     this.failed = true;
+    this.finishAppearance();
     this.clearFrame();
     this.analyzer?.destroy(); this.analyzer = null;
     this.adaptationTransition = null; this.adaptationTarget = null; this.naturalForeground = null;

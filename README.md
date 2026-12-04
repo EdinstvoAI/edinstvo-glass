@@ -8,27 +8,69 @@ At its core is a WebGL lens that bends light through a curved edge, splits colou
 
 See the full documentation, with a playground and examples, at [glass.makark.ru/docs](https://glass.makark.ru/docs/).
 
-## npm
+## Installation and first glass
 
-To install from npm:
+Copy [the complete example](examples/first-glass/index.html) as `index.html`
+into a new project directory. It draws its own grid and uses a 176 × 52 px
+glass control, so there is no image to download.
+
+### HTML without a build step
+
+Run these commands from the example directory, then open
+[localhost:8000](http://127.0.0.1:8000/). The import map in the example points
+directly to the installed ES module.
 
 ```bash
-npm i @edinstvo/glass
+npm init -y
+npm install --save-exact @edinstvo/glass@1.1.6
+python3 -m http.server 8000 --bind 127.0.0.1
 ```
 
-```html
-<script type="module">
-  import "@edinstvo/glass/define";
-</script>
+### npm with a bundler
 
-<edinstvo-glass frost="0.4" refraction="0.5">Hello</edinstvo-glass>
+Start in a second clean directory with the same `index.html`. Remove the
+`<script type="importmap">…</script>` block. Vite resolves the unchanged
+`@edinstvo/glass/define` import via the package exports.
+
+```bash
+npm init -y
+npm install --save-exact @edinstvo/glass@1.1.6
+npm install --save-dev --save-exact vite@6.4.5
+npx vite --host 127.0.0.1
 ```
+
+Open [localhost:5173](http://127.0.0.1:5173/). To verify the production bundle,
+run `npx vite build`.
+
+The grid should bend near the control’s edge and the status should read
+**WebGL · canvas 480×240**. If the element never registers, check the browser
+console for a module error and confirm you opened the HTTP URL. If the
+backdrop is missing or solid, check that `source="#scene"` matches a painted
+canvas. With WebGL disabled or a blocked cross-origin image, CSS fallback
+keeps the label readable and blurs the actual page backdrop. See the [Backdrop
+guide](https://glass.makark.ru/docs/backdrop/).
 
 ## Exports
 
 - `@edinstvo/glass` - `attachGlass`, the element classes, defaults and ranges of every setting.
 - `@edinstvo/glass/define` - Registers `edinstvo-glass` and `edinstvo-glass-group`.
 - `@edinstvo/glass/glass.css` - Base materials on `backdrop-filter`, for pages without JavaScript or a GPU.
+
+## Regular and Clear
+
+The candidate includes two opt-in material layers. Regular softens busy
+backgrounds and adapts the foreground. Clear preserves detail and is intended
+for media. Add a local scrim to labels where the photograph needs more
+contrast.
+
+```js
+import { materialPresets } from "@edinstvo/glass";
+
+glass.material = { ...materialPresets.regular, lightAngle: 35 };
+// Use materialPresets.clear for media.
+```
+
+Compare them with previous releases using the [local optics bench](test/evidence/README.md).
 
 ## Contributing
 

@@ -4,6 +4,7 @@ const inlined = new Map<string, Promise<string>>();
 interface Shot {
   canvas: HTMLCanvasElement | null;
   failed: boolean;
+  generation: number;
   waiting: Set<() => void>;
   watcher?: MutationObserver;
 }
@@ -96,24 +97,28 @@ async function render(element: Element, content: boolean) {
 }
 
 function refresh(element: Element, shot: Shot, content: boolean) {
+  const generation = ++shot.generation;
   render(element, content)
     .then((canvas) => {
+      if (shot.generation !== generation) return;
       shot.canvas = canvas;
       shot.failed = false;
     })
     .catch((error) => {
+      if (shot.generation !== generation) return;
       console.warn("@edinstvo/glass: can't capture this element.", error);
       shot.failed = true;
     })
     .finally(() => {
+      if (shot.generation !== generation) return;
       for (const notify of shot.waiting) notify();
     });
 }
 
-export function captured(element: Element, content: boolean, onReady: () => void) {
+export function captured(element: Element, content: boolean, onReady: () => void, retry = false) {
   let shot = shots.get(element);
   if (!shot) {
-    const created: Shot = { canvas: null, failed: false, waiting: new Set() };
+    const created: Shot = { canvas: null, failed: false, generation: 0, waiting: new Set() };
     shot = created;
     shots.set(element, created);
     let timer = 0;
@@ -129,6 +134,11 @@ export function captured(element: Element, content: boolean, onReady: () => void
     refresh(element, created, content);
   }
   shot.waiting.add(onReady);
-  if (shot.failed) throw new Error("This browser can't capture this element.");
+  if (shot.failed) {
+    if (!retry) throw new Error("This browser can't capture this element.");
+    shot.canvas = null;
+    shot.failed = false;
+    refresh(element, shot, content);
+  }
   return shot.canvas;
 }

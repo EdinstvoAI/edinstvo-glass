@@ -196,6 +196,6 @@ export class Shape {
     const halfW = Math.max(this.w.value, 0) / 2 * swell * (1 + pull + squash) * scale;
     const halfH = Math.max(this.h.value, 0) / 2 * swell * (1 - pull - squash) * scale;
     this.element.style.setProperty("--glass-scale", swell.toFixed(4));
-    return { x: this.x.value, y: this.y.value, halfW, halfH, radius: Math.min(this.radius, halfW, halfH), join: merge, geometry: this.geometry, aspect: this.aspect };
+    return { x: this.x.value, y: this.y.value, halfW, halfH, radius: Math.min(this.radius * scale, halfW, halfH), join: merge * scale, geometry: this.geometry, aspect: this.aspect };
   }
 }
