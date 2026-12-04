@@ -173,4 +173,22 @@ For a clear center and a visible refracted edge, start with a detailed backdrop 
 
 Open `/demo/dispersion.html` on the local demo server to compare Off, Artistic and Physical on the same grid and photo. Use the sampling control to compare the sharp and frosted paths.
 
+### Dynamic edge
+
+Set `refraction="0"` with `dynamic-refraction="0.9"` to bend the bevel
+using local backdrop contrast. The motion follows changes in the source.
+The center stays clear at `frost="0"`. Physical and artistic dispersion
+follow the dynamic bend when enabled. Use a subtle tint, a neutral
+directional highlight and `--glass-shadow` for separation on photos.
+These settings leave the ordinary refraction control available.
+
+```html
+<edinstvo-glass source="#scene" refraction="0" dynamic-refraction="0.9"
+  thickness="24" depth="14" frost="0" dispersion-mode="physical" dispersion="0.32"
+  tint="#e6eef7" transparency="0.94"
+  light="0.22" glint="0.4" light-softness="0.16">
+  Content
+</edinstvo-glass>
+```
+
 The implementation remains a 2D optical approximation with an orthographic view. Tint, lift, bloom, touch warping and contrast adaptation are appearance controls, so combining them does not constitute a fully energy-conserving spectral material. No 3D rotation or separate renderer is involved.

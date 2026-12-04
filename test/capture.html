@@ -63,6 +63,8 @@
       await checkRendering(check, wait);
       const { checkDispersion } = await import("/test/dispersion.js");
       await checkDispersion(check);
+      const { checkDynamicRefraction } = await import("/test/dynamic-refraction.js");
+      await checkDynamicRefraction(check);
       const { checkSourceRecovery } = await import("/test/source-recovery.js");
       await checkSourceRecovery(check, wait);
     }

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Glass edge scene</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #17191c; color: #dce5ed; font: 13px/1.35 system-ui, sans-serif; }
+  section { width: 320px; }
+  h2 { font-size: 13px; font-weight: 600; margin: 6px 9px; }
+  .stage { position: relative; width: 320px; height: 180px; overflow: hidden; }
+  .source { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  edinstvo-glass { position: absolute; display: grid; place-items: center; --glass-shadow: none; --glass-fallback: rgb(244 248 251 / .68); }
+  edinstvo-glass b { padding: 3px 8px; border-radius: 12px; font-size: 12px; font-weight: 650; color: #f9fbff; background: rgb(14 26 41 / .82); }
+  .pill { top: 16px; left: 30px; width: 136px; height: 44px; border-radius: 22px; }
+  .panel { top: 79px; left: 65px; width: 212px; height: 89px; border-radius: 24px; }
+  output { display: block; padding: 7px 9px; color: #c1cbd6; font-size: 12px; }
+</style>
+<section data-kind="grid"><h2>Monochrome grid</h2><div class="stage"></div></section>
+<section data-kind="photo"><h2>Color photo</h2><div class="stage"></div></section>
+<output></output>
+<script type="module" src="/demo/edge-review-scene.js"></script>
+</html>

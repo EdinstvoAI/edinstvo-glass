@@ -135,18 +135,22 @@ void main() {
   vec3 ray = refract(vec3(0.0, 0.0, -1.0), n, 1.0 / uIor);
   float opticalPath = uThickness * uDpr - bevelHeight * (1.0 - height) * 0.25;
   vec2 refractionShift = ray.xy / max(-ray.z, 0.25) * opticalPath * uRefraction * uAppear;
-  vec2 shift = refractionShift;
-
-  if (uFlow > 0.0) {
-    float reachOut = 32.0 * uDpr;
-    float blurred = haloLod;
+  vec2 flowShift = vec2(0.0);
+  if (uFlow > 0.0 && s > 0.0) {
+    float reach = 14.0 * uDpr;
+    float lod = log2(max(8.0 * uDpr * texels, 1.0));
     vec2 lean = vec2(
-      dot(vec3(0.6, 0.15, 0.25), textureLod(uBackdrop, toUv(px + vec2(reachOut, 0.0)), blurred).rgb - textureLod(uBackdrop, toUv(px - vec2(reachOut, 0.0)), blurred).rgb),
-      dot(vec3(0.6, 0.15, 0.25), textureLod(uBackdrop, toUv(px + vec2(0.0, reachOut)), blurred).rgb - textureLod(uBackdrop, toUv(px - vec2(0.0, reachOut)), blurred).rgb)
+      dot(vec3(0.6, 0.15, 0.25), textureLod(uBackdrop, toUv(px + vec2(reach, 0.0)), lod).rgb - textureLod(uBackdrop, toUv(px - vec2(reach, 0.0)), lod).rgb),
+      dot(vec3(0.6, 0.15, 0.25), textureLod(uBackdrop, toUv(px + vec2(0.0, reach)), lod).rgb - textureLod(uBackdrop, toUv(px - vec2(0.0, reach)), lod).rgb)
     );
     lean /= 1.0 + length(lean) * 1.5;
-    shift += lean * opticalPath * uFlow * 1.6 * uAppear;
+    // Keep contrast-driven bending on the bevel and soften the very outer edge.
+    float edge = smoothstep(0.0, 0.68, s) * (1.0 - 0.22 * smoothstep(0.72, 1.0, s));
+    vec2 direction = mix(lean, -g * length(lean), 0.72);
+    flowShift = direction * (opticalPath * uFlow * 1.8 * edge * uAppear);
   }
+  vec2 bend = refractionShift + flowShift;
+  vec2 shift = bend;
 
   vec2 fromTouch = px - uTouch.xy;
   float reach = 90.0 * uDpr;
@@ -158,7 +162,7 @@ void main() {
   vec2 at = px + shift;
   float squeeze = log2(max(max(length(dFdx(at)), length(dFdy(at))) * texels, 1.0));
   float grazing = 1.0 - n.z;
-  float clarity = smoothstep(0.16, 0.66, grazing) * smoothstep(0.0, 4.0 * uDpr * uDpr, dot(refractionShift, refractionShift));
+  float clarity = smoothstep(0.16, 0.66, grazing) * smoothstep(0.0, 4.0 * uDpr * uDpr, dot(bend, bend));
   vec3 col;
   if (uDispersion <= 0.0) col = pick(at, squeeze, clarity);
   else if (uPhysicalDispersion) {
@@ -171,12 +175,15 @@ void main() {
     vec2 factor = vec2(opticalPath * uRefraction * uAppear);
     vec2 redShift = redRay.xy / max(-redRay.z, 0.25) * factor;
     vec2 blueShift = blueRay.xy / max(-blueRay.z, 0.25) * factor;
-    float chromaScale = min(1.0, 1.25 * uDpr / max(length(blueShift - redShift), 0.001));
-    vec2 redOffset = (redShift - refractionShift) * chromaScale;
-    vec2 blueOffset = (blueShift - refractionShift) * chromaScale;
+    float flowScale = 1.0 / max(uIor - 1.0, 0.25);
+    vec2 redOffset = redShift - refractionShift + flowShift * ((redIor - uIor) * flowScale);
+    vec2 blueOffset = blueShift - refractionShift + flowShift * ((blueIor - uIor) * flowScale);
+    float chromaScale = min(1.0, 1.25 * uDpr / max(length(blueOffset - redOffset), 0.001));
+    redOffset *= chromaScale;
+    blueOffset *= chromaScale;
     col = vec3(pick(at + redOffset, squeeze, clarity).r, pick(at, squeeze, clarity).g, pick(at + blueOffset, squeeze, clarity).b);
   } else {
-    vec2 split = refractionShift * uDispersion * mix(0.12, 0.45, grazing);
+    vec2 split = bend * uDispersion * mix(0.12, 0.45, grazing);
     col = vec3(pick(at - split, squeeze, clarity).r, pick(at, squeeze, clarity).g, pick(at + split, squeeze, clarity).b);
   }
 
