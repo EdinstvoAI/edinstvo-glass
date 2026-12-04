@@ -1,0 +1,82 @@
+{
+  "chrome": "158.0.8127.108",
+  "renderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M2, Unspecified Version)",
+  "before": [
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    }
+  ],
+  "lost": [
+    {
+      "engine": "css",
+      "hidden": true
+    },
+    {
+      "engine": "css",
+      "hidden": true
+    },
+    {
+      "engine": "css",
+      "hidden": true
+    },
+    {
+      "engine": "css",
+      "hidden": true
+    },
+    {
+      "engine": "css",
+      "hidden": true
+    },
+    {
+      "engine": "css",
+      "hidden": true
+    }
+  ],
+  "restored": [
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    },
+    {
+      "engine": "webgl",
+      "hidden": false
+    }
+  ]
+}

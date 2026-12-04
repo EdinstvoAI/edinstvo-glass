@@ -162,14 +162,19 @@ void main() {
   vec3 col;
   if (uDispersion <= 0.0) col = pick(at, squeeze, clarity);
   else if (uPhysicalDispersion) {
-    float redIor = max(1.0, uIor + uDispersion * 0.004 * (1.0 / (0.610 * 0.610) - 1.0 / (0.550 * 0.550)));
-    float blueIor = uIor + uDispersion * 0.004 * (1.0 / (0.460 * 0.460) - 1.0 / (0.550 * 0.550));
+    // Tune Cauchy dispersion for short screen-space paths and keep air achromatic.
+    float cauchyB = 0.16 * uDispersion * smoothstep(1.0, 1.25, uIor);
+    float redIor = max(1.0, uIor + cauchyB * (1.0 / (0.610 * 0.610) - 1.0 / (0.550 * 0.550)));
+    float blueIor = uIor + cauchyB * (1.0 / (0.460 * 0.460) - 1.0 / (0.550 * 0.550));
     vec3 redRay = refract(vec3(0,0,-1), n, 1.0 / redIor);
     vec3 blueRay = refract(vec3(0,0,-1), n, 1.0 / blueIor);
     vec2 factor = vec2(opticalPath * uRefraction * uAppear);
     vec2 redShift = redRay.xy / max(-redRay.z, 0.25) * factor;
     vec2 blueShift = blueRay.xy / max(-blueRay.z, 0.25) * factor;
-    col = vec3(pick(at + redShift - refractionShift, squeeze, clarity).r, pick(at, squeeze, clarity).g, pick(at + blueShift - refractionShift, squeeze, clarity).b);
+    float chromaScale = min(1.0, 1.25 * uDpr / max(length(blueShift - redShift), 0.001));
+    vec2 redOffset = (redShift - refractionShift) * chromaScale;
+    vec2 blueOffset = (blueShift - refractionShift) * chromaScale;
+    col = vec3(pick(at + redOffset, squeeze, clarity).r, pick(at, squeeze, clarity).g, pick(at + blueOffset, squeeze, clarity).b);
   } else {
     vec2 split = refractionShift * uDispersion * mix(0.12, 0.45, grazing);
     col = vec3(pick(at - split, squeeze, clarity).r, pick(at, squeeze, clarity).g, pick(at + split, squeeze, clarity).b);

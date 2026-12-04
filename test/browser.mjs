@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { createReadStream, existsSync, statSync } from "node:fs";
+import { createReadStream, existsSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import { createServer as createSocketServer } from "node:net";
 import { extname, join, normalize } from "node:path";
@@ -14,14 +14,26 @@ const open = (url) => ({
   firefox: ["firefox", ["--headless", url]],
 })[browser];
 
-let child, driverUrl, driverSession, closing = false;
+let child, chromium, driverUrl, driverSession, closing = false;
 const finish = async (code) => {
   if (closing) return;
   closing = true;
   if (driverSession) await fetch(`${driverUrl}/session/${driverSession}`, { method: "DELETE", signal: AbortSignal.timeout(3000) }).catch(() => {});
+  await chromium?.close();
   child?.kill();
   process.exit(code);
 };
+
+async function chromeSession(url) {
+  const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
+  chromium = await playwright.chromium.launch({
+    executablePath: process.env.CHROME_BIN,
+    args: ["--enable-unsafe-swiftshader"],
+  });
+  const page = await chromium.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: Number(process.env.DPR) || 1 });
+  page.on("pageerror", error => console.error(error.message));
+  await page.goto(url);
+}
 
 async function safariSession(url) {
   const reserve = createSocketServer();
@@ -58,7 +70,10 @@ const server = createServer((request, response) => {
     request.on("data", (part) => (body += part));
     request.on("end", () => {
       response.end();
-      const { agent, webgl, notes, checks, error } = JSON.parse(body);
+      const result = JSON.parse(body);
+      if (chromium) result.browserVersion = chromium.version();
+      if (process.env.GLASS_RESULT) writeFileSync(process.env.GLASS_RESULT, JSON.stringify(result, null, 2) + "\n");
+      const { agent, webgl, notes, checks, error } = result;
       console.log(agent, webgl ? "with WebGL 2" : "without WebGL 2");
       for (const note of notes) console.log(`note: ${note}`);
       for (const [name, passed] of Object.entries(checks)) console.log(`${passed ? "ok  " : "FAIL"} ${name}`);
@@ -73,10 +88,11 @@ const server = createServer((request, response) => {
   createReadStream(file).pipe(response);
 });
 
-server.listen(0, async () => {
-  const url = `http://localhost:${server.address().port}/test/capture.html`;
+server.listen(0, "127.0.0.1", async () => {
+  const url = `http://127.0.0.1:${server.address().port}/test/capture.html`;
   try {
-    if (browser === "safari" && process.env.CI) await safariSession(url);
+    if (browser === "chrome") await chromeSession(url);
+    else if (browser === "safari" && process.env.CI) await safariSession(url);
     else {
       const [command, args] = open(url);
       child = spawn(command, args, { stdio: "ignore" });

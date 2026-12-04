@@ -83,7 +83,9 @@ function listen() {
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyleAll);
   for (const query of ["(prefers-contrast: more)", "(prefers-reduced-transparency: reduce)", "(forced-colors: active)"]) matchMedia(query).addEventListener("change", restyleAll);
   new MutationObserver(restyleAll).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
-  if (Renderer.shared) Renderer.shared.onRestore = restyleAll;
+  if (Renderer.shared) Renderer.shared.onContextChange = () => {
+    for (const surface of surfaces) surface.retry();
+  };
 }
 
 export class GlassSurface {
@@ -99,6 +101,8 @@ export class GlassSurface {
   private moved = false;
   private live = false;
   private connected = false;
+  private blocked = false;
+  private readonly backdropReady = () => this.retry();
   private signature = "";
   private material = resolveMaterial();
   private lightColor: readonly [number, number, number] = [1, 1, 1];
@@ -130,7 +134,8 @@ export class GlassSurface {
       this.fallBack();
       return;
     }
-    this.host.dataset.engine = "webgl";
+    this.setEngine("css");
+    this.blocked = false;
     this.connected = true;
     surfaces.add(this);
     this.visibility.observe(this.host);
@@ -149,6 +154,7 @@ export class GlassSurface {
     this.host.style.removeProperty("--glass-foreground");
     delete this.host.dataset.glassContrast;
     this.connected = false;
+    this.clearFrame();
     surfaces.delete(this);
     this.resize.disconnect();
     this.visibility.disconnect();
@@ -174,6 +180,7 @@ export class GlassSurface {
   }
 
   set(options: GlassOptions) {
+    if ("source" in options && options.source !== this.options.source) this.blocked = false;
     this.options = { ...this.options, ...options };
     if (this.connected) this.restyle();
   }
@@ -188,6 +195,11 @@ export class GlassSurface {
 
   private fade(target: number) {
     this.appear.target = target;
+    if (this.blocked || this.forcedColors || !this.connected) {
+      this.appear.snap(target);
+      this.host.style.setProperty("--glass-appear", target.toFixed(3));
+      return Promise.resolve();
+    }
     this.invalidate();
     return new Promise<void>((resolve) => {
       this.settle = resolve;
@@ -199,7 +211,14 @@ export class GlassSurface {
     wake();
   }
 
+  retry() {
+    if (!this.connected) return;
+    this.blocked = false;
+    this.invalidate();
+  }
+
   nudge() {
+    if (this.blocked || this.forcedColors) return;
     this.moved = true;
     wake();
   }
@@ -224,8 +243,10 @@ export class GlassSurface {
     this.material = resolveMaterial(stackLayers(sceneMaterial, scene, tokens as MaterialLayer, this.options.material));
     this.moreContrast = matchMedia("(prefers-contrast: more)").matches;
     this.reduceTransparency = matchMedia("(prefers-reduced-transparency: reduce)").matches;
+    const wasForced = this.forcedColors;
     this.forcedColors = matchMedia("(forced-colors: active)").matches;
-    this.canvas.hidden = this.forcedColors;
+    if (this.forcedColors) this.fallBack();
+    else if (wasForced) this.blocked = false;
     if (this.material.adaptation === "off" || !this.material.adaptationStrength) {
       this.analyzer?.destroy(); this.analyzer = null;
       delete this.host.dataset.glassContrast;
@@ -259,7 +280,7 @@ export class GlassSurface {
   }
 
   update(dt: number) {
-    if (this.forcedColors) return false;
+    if (this.forcedColors || this.blocked) return false;
     if (!this.visible) return false;
     if (!this.forced && !this.moved && !this.live && !this.moving) return false;
 
@@ -281,13 +302,16 @@ export class GlassSurface {
     if (!list.length) return false;
     let backdrop: Backdrop | null;
     try {
-      backdrop = resolveBackdrop(this.host, rect, this.options.source ?? "auto", () => this.invalidate());
+      backdrop = resolveBackdrop(this.host, rect, this.options.source ?? "auto", this.backdropReady);
     } catch (error) {
       console.warn("@edinstvo/glass: can't read this backdrop, falling back to CSS.", error);
       this.fallBack();
       return false;
     }
-    if (!backdrop) return this.moving;
+    if (!backdrop) {
+      this.fallBack();
+      return false;
+    }
     this.live = this.options.live ?? (backdrop.live && backdrop.image instanceof HTMLVideoElement);
 
     const moving = this.moving;
@@ -305,6 +329,7 @@ export class GlassSurface {
     }
     this.forced = false;
     this.signature = signature;
+    this.setEngine("webgl");
     return this.moving || this.live;
   }
 
@@ -463,16 +488,37 @@ export class GlassSurface {
     }
   }
 
+  private setEngine(engine: "webgl" | "css") {
+    if (this.host.dataset.engine !== engine) this.host.dataset.engine = engine;
+    if (this.canvas.hidden !== (engine === "css")) this.canvas.hidden = engine === "css";
+    for (const element of this.shapes.keys()) {
+      if (element.dataset.engine !== engine) element.dataset.engine = engine;
+    }
+  }
+
+  private clearFrame() {
+    const frame = this.frame;
+    this.frame = null;
+    this.signature = "";
+    if (!frame) return;
+    for (const other of surfaces) {
+      if (other !== this && other.frame && overlap(other.frame, frame) && other.above(this)) other.invalidate();
+    }
+  }
+
   private fallBack() {
+    this.blocked = true;
+    this.clearFrame();
+    this.appear.snap(this.appear.target);
+    this.host.style.setProperty("--glass-appear", this.appear.value.toFixed(3));
+    this.settle?.();
+    this.settle = null;
     this.analyzer?.destroy(); this.analyzer = null;
     this.adaptationTransition = null; this.adaptationTarget = null; this.naturalForeground = null;
     delete this.host.dataset.glassAdapting;
     delete this.host.dataset.glassContrast;
     if (this.material.foreground === "auto") this.host.style.removeProperty("--glass-foreground");
-    this.host.dataset.engine = "css";
-    for (const element of this.shapes.keys()) element.dataset.engine = "css";
-    this.canvas.hidden = true;
-    surfaces.delete(this);
+    this.setEngine("css");
   }
 }
 
@@ -490,7 +536,7 @@ export function attachGlass(host: HTMLElement, options: GlassOptions = {}) {
   surface.connect();
   return {
     set: (next: GlassOptions) => surface.set(next),
-    invalidate: () => surface.invalidate(),
+    invalidate: () => surface.retry(),
     show: () => surface.show(),
     hide: () => surface.hide(),
     destroy: () => {
