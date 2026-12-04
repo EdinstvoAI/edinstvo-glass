@@ -115,9 +115,14 @@ void main() {
   vec2 f = field(px);
   float d = f.x;
   bool dynamicOnly = uFlow > 0.0 && uRefraction <= 0.0;
+  // Retain a derivative guard outside the antialiased edge.
+  if (dynamicOnly && d > 0.75 + 3.0 * uDpr) {
+    outColor = vec4(0.0);
+    return;
+  }
   float texels = max(uUvPerPx.x * uTexSize.x, uUvPerPx.y * uTexSize.y);
   float haloLod = log2(max(28.0 * uDpr * texels, 1.0));
-  vec3 halo = textureLod(uBackdrop, toUv(px), haloLod).rgb;
+  vec3 halo = dynamicOnly ? vec3(0.0) : textureLod(uBackdrop, toUv(px), haloLod).rgb;
 
   float mask = 1.0 - smoothstep(-0.75, 0.75, d);
   float spill = dynamicOnly ? 0.0 : exp(-max(d, 0.0) / (uPad * 0.3)) * uBloom * 0.4 * uLight;
@@ -130,9 +135,12 @@ void main() {
   float s = 1.0 - clamp(f.y / band, 0.0, 1.0);
   float profile = mix(s, 0.9 * s * s * (3.0 - 2.0 * s), uFlow);
   float height = sqrt(max(1.0 - profile * profile, 0.0));
-  float e = uDpr;
-  vec2 slope = vec2(field(px - vec2(e, 0.0)).y - field(px + vec2(e, 0.0)).y, field(px - vec2(0.0, e)).y - field(px + vec2(0.0, e)).y);
-  vec2 gradient = slope / (2.0 * e);
+  vec2 gradient = vec2(0.0);
+  if (!dynamicOnly || s > 0.0) {
+    float e = uDpr;
+    vec2 slope = vec2(field(px - vec2(e, 0.0)).y - field(px + vec2(e, 0.0)).y, field(px - vec2(0.0, e)).y - field(px + vec2(0.0, e)).y);
+    gradient = slope / (2.0 * e);
+  }
   vec2 g = gradient / sqrt(dot(gradient, gradient) + 0.04);
   float bevelHeight = min(uThickness * uDpr * 0.5, band);
   vec3 incident = vec3(0.0, 0.0, -1.0);
@@ -172,7 +180,7 @@ void main() {
   float grazing = 1.0 - n.z;
   float clarity = smoothstep(0.16, 0.66, grazing) * smoothstep(0.0, 4.0 * uDpr * uDpr, dot(bend, bend));
   vec3 col;
-  if (uDispersion <= 0.0) col = pick(at, squeeze, clarity);
+  if (uDispersion <= 0.0 || (dynamicOnly && s <= 0.0)) col = pick(at, squeeze, clarity);
   else if (uPhysicalDispersion) {
     // Tune Cauchy dispersion for short screen-space paths and keep air achromatic.
     float cauchyB = 0.16 * uDispersion * smoothstep(1.0, 1.25, uIor);

@@ -1,0 +1,86 @@
+{
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.0.1 Safari/605.1.15",
+  "webgl": true,
+  "checks": {
+    "candidate one 1: requested surface count": true,
+    "candidate one 2: requested surface count": true,
+    "candidate several 1: requested surface count": true,
+    "candidate several 2: requested surface count": true,
+    "DPR and frame intervals recorded": true,
+    "CSS fallback hides the lens and keeps its label": true,
+    "fixed source restores new WebGL pixels": true
+  },
+  "notes": [],
+  "error": null,
+  "metrics": {
+    "dpr": 1,
+    "viewport": [
+      1324,
+      850
+    ],
+    "runs": [
+      {
+        "build": "candidate",
+        "surfaces": 1,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 17,
+        "p90": 17,
+        "p99": 39,
+        "over25ms": 0.016666666666666666,
+        "draws": 133,
+        "outsideBounds": 0.7290371861189493
+      },
+      {
+        "build": "candidate",
+        "surfaces": 1,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 17,
+        "p90": 17,
+        "p99": 29,
+        "over25ms": 0.016666666666666666,
+        "draws": 133,
+        "outsideBounds": 0.7290182182084128
+      },
+      {
+        "build": "candidate",
+        "surfaces": 6,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 17,
+        "p90": 20,
+        "p99": 32,
+        "over25ms": 0.025,
+        "draws": 798,
+        "outsideBounds": 0.6162233913562569
+      },
+      {
+        "build": "candidate",
+        "surfaces": 6,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 17,
+        "p90": 42,
+        "p99": 109,
+        "over25ms": 0.25833333333333336,
+        "draws": 798,
+        "outsideBounds": 0.616078648655112
+      }
+    ],
+    "recovery": {
+      "before": [
+        117,
+        121,
+        128,
+        255
+      ],
+      "after": [
+        29,
+        83,
+        214,
+        255
+      ]
+    }
+  }
+}

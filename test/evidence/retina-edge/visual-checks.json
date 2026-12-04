@@ -1,0 +1,40 @@
+{
+  "browser": "158.0.8127.108",
+  "dpr": 2,
+  "optimizationPixelDelta": [
+    {
+      "bytes": 348800,
+      "changed": 0,
+      "maxDelta": 0
+    },
+    {
+      "bytes": 680064,
+      "changed": 0,
+      "maxDelta": 0
+    },
+    {
+      "bytes": 348800,
+      "changed": 0,
+      "maxDelta": 0
+    },
+    {
+      "bytes": 680064,
+      "changed": 0,
+      "maxDelta": 0
+    },
+    {
+      "bytes": 348800,
+      "changed": 0,
+      "maxDelta": 0
+    },
+    {
+      "bytes": 680064,
+      "changed": 0,
+      "maxDelta": 0
+    }
+  ],
+  "reducedMotion": {
+    "reduced": true,
+    "stationary": true
+  }
+}

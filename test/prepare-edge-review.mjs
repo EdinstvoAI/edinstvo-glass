@@ -6,8 +6,13 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const scratch = mkdtempSync(join(tmpdir(), "glass-edge-releases-"));
+const releases = [
+  ["dev", "6bc8a8fd8c3a552b53ec9d4788d444d6ad35c4bd"],
+  ["pr6", "18ab3de8054140cde96f06e8a06abf64e8e8042d"],
+  ["optics", "a1271b7f9c859e86409820d41b5bf5d562608cb3"],
+];
 try {
-  for (const [label, revision] of [["dev", "6bc8a8fd8c3a552b53ec9d4788d444d6ad35c4bd"], ["pr6", "d5db17bb8547fa7d2fbd1249310d9143f1a8b3ec"]]) {
+  for (const [label, revision] of releases) {
     const target = join(scratch, label);
     mkdirSync(target);
     const archive = execFileSync("git", ["archive", revision, "src", "tsconfig.json"], { cwd: root });

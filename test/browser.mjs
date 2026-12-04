@@ -8,6 +8,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const types = { ".html": "text/html", ".js": "text/javascript", ".jpg": "image/jpeg" };
 const browser = process.argv[2] ?? "safari";
+const retina = process.env.GLASS_RETINA_REVIEW;
 
 const open = (url) => ({
   safari: ["open", ["-a", "Safari", url]],
@@ -28,9 +29,10 @@ async function chromeSession(url) {
   const playwright = await import(process.env.PLAYWRIGHT_MODULE ?? "playwright");
   chromium = await playwright.chromium.launch({
     executablePath: process.env.CHROME_BIN,
-    args: ["--enable-unsafe-swiftshader"],
+    headless: !process.env.GLASS_CHROME_GUI,
+    args: ["--enable-unsafe-swiftshader", ...(process.env.GLASS_WINDOW_POSITION ? [`--window-position=${process.env.GLASS_WINDOW_POSITION}`, "--window-size=1040,850"] : [])],
   });
-  const page = await chromium.newPage({ viewport: { width: 1280, height: 900 }, deviceScaleFactor: Number(process.env.DPR) || 1 });
+  const page = await chromium.newPage(process.env.GLASS_CHROME_GUI ? { viewport: null } : { viewport: { width: 1280, height: 900 }, deviceScaleFactor: Number(process.env.DPR) || 1 });
   page.on("pageerror", error => console.error(error.message));
   await page.goto(url);
 }
@@ -89,7 +91,7 @@ const server = createServer((request, response) => {
 });
 
 server.listen(0, "127.0.0.1", async () => {
-  const page = process.env.GLASS_GUI_REVIEW ? "edge-review-safari.html" : "capture.html";
+  const page = retina ? `retina-review.html?set=${encodeURIComponent(retina)}` : process.env.GLASS_GUI_REVIEW ? "edge-review-safari.html" : "capture.html";
   const url = `http://127.0.0.1:${server.address().port}/test/${page}`;
   try {
     if (browser === "chrome") await chromeSession(url);

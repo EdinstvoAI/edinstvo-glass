@@ -1,6 +1,6 @@
 const params = new URLSearchParams(location.search);
 const build = params.get("build") ?? "candidate";
-const modules = ["dev", "pr6"].includes(build) ? `/demo/edge-releases/${build}` : "/dist";
+const modules = ["dev", "pr6", "optics"].includes(build) ? `/demo/edge-releases/${build}` : "/dist";
 await import(`${modules}/define.js`);
 const { Renderer } = await import(`${modules}/renderer.js`);
 const photo = new Image();
@@ -14,11 +14,18 @@ const dpr = Math.min(devicePixelRatio, 2);
 let appearance = params.get("appearance") ?? "geometry";
 let phase = 0;
 
+const single = params.get("count") === "one";
+const calm = params.get("photo") === "calm";
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 for (const stage of document.querySelectorAll(".stage")) {
+  if (single && stage.parentElement.dataset.kind !== "photo") {
+    stage.parentElement.remove();
+    continue;
+  }
   const width = 320, height = 180;
   const canvas = Object.assign(document.createElement("canvas"), { className: "source", width: width * dpr, height: height * dpr });
   stage.append(canvas);
-  const items = ["pill", "panel"].map((shape, i) => {
+  const items = (single ? ["pill"] : ["pill", "panel"]).map((shape, i) => {
     const glass = document.createElement("edinstvo-glass");
     glass.className = shape;
     glass.source = canvas;
@@ -40,7 +47,8 @@ function paint() {
       const size = width * 1.16;
       c.fillStyle = "#101521";
       c.fillRect(0, 0, width, height);
-      c.drawImage(photo, (width - size) / 2 - movement, -87 + movement, size, size);
+      if (calm) c.drawImage(photo, 321, 188, 130, 73, -movement, 0, width + 25, height);
+      else c.drawImage(photo, (width - size) / 2 - movement, -87 + movement, size, size);
     } else if (kind === "solid") {
       c.fillStyle = "#65717e";
       c.fillRect(0, 0, width, height);
@@ -76,10 +84,15 @@ function apply() {
 }
 
 function move(next) {
-  phase = next;
+  phase = reduced ? 0 : next;
   for (const { items } of shots) {
-    items[0].style.translate = `${Math.sin(next * Math.PI) * 51}px 0`;
-    items[1].style.translate = `${Math.sin(next * Math.PI) * -19}px 0`;
+    const motion = Math.sin(phase * Math.PI);
+    items[0].style.translate = `${motion * 35}px 0`;
+    if (params.get("morph") === "on") {
+      items[0].style.width = `${136 + motion * 55}px`;
+      items[0].style.height = `${44 + motion * 17}px`;
+    }
+    if (items[1]) items[1].style.translate = `${motion * -19}px 0`;
   }
   paint();
 }
@@ -87,7 +100,7 @@ function move(next) {
 const output = document.querySelector("output");
 const status = () => {
   const engines = new Set(shots.flatMap(shot => shot.items.map(glass => glass.dataset.engine)));
-  output.value = `${[...engines].join(" / ")} · refraction 0 · dynamic ${appearance === "off" ? 0 : geometry.dynamicRefraction} · DPR ${dpr}`;
+  output.value = `${build} · ${[...engines].join(" / ")} · refraction 0 · dynamic ${appearance === "off" ? 0 : geometry.dynamicRefraction} · DPR ${dpr}`;
 };
 const observe = new MutationObserver(status);
 for (const { items } of shots) for (const glass of items) observe.observe(glass, { attributes: true, attributeFilter: ["data-engine"] });
@@ -99,7 +112,7 @@ addEventListener("message", event => {
 apply();
 paint();
 status();
-window.edgeReview = { shots, geometry, move, Renderer, setAppearance(mode) {
+window.edgeReview = { build, shots, geometry, move, Renderer, reduced, setAppearance(mode) {
   appearance = mode;
   apply();
   status();

@@ -72,7 +72,20 @@ export async function checkDynamicRefraction(check) {
       }
       return count / scale ** 2;
     };
-    const panel = spread(capture());
+    const diagnostic = capture();
+    const cx = Math.round((stageBox.left + scene.left + scene.glassWidth / 2 - lensBox.left) * scale);
+    const top = Math.ceil((stageBox.top + scene.top - lensBox.top) * scale);
+    let previous = -Infinity, minimumStep = Infinity, projected = 0;
+    for (let y = top + Math.ceil(scale); y < top + 14 * scale; y++) {
+      const i = (y * canvas.width + cx) * 4;
+      if (diagnostic[i + 3] < 254) continue;
+      const sourceY = (y + 0.5) / scale + (diagnostic[i + 1] / 127.5 - 1) * 24;
+      minimumStep = Math.min(minimumStep, sourceY - previous);
+      previous = sourceY;
+      projected++;
+    }
+    check("green source coordinates remain monotone across the straight bevel", projected >= 8 && minimumStep > 0);
+    const panel = spread(diagnostic);
     glass.style.height = "26px";
     glass.setAttribute("morph", "0");
     await nextFrame();

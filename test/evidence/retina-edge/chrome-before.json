@@ -1,0 +1,123 @@
+{
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "webgl": true,
+  "checks": {
+    "dev one 1: requested surface count": true,
+    "dev one 2: requested surface count": true,
+    "dev several 1: requested surface count": true,
+    "dev several 2: requested surface count": true,
+    "pr6 one 1: requested surface count": true,
+    "pr6 one 2: requested surface count": true,
+    "pr6 several 1: requested surface count": true,
+    "pr6 several 2: requested surface count": true,
+    "DPR and frame intervals recorded": true
+  },
+  "notes": [],
+  "error": null,
+  "metrics": {
+    "dpr": 1,
+    "viewport": [
+      1200,
+      865
+    ],
+    "runs": [
+      {
+        "build": "dev",
+        "surfaces": 1,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 8.299999999999955,
+        "p90": 9.299999999999955,
+        "p99": 9.400000000000091,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.7284871272859654
+      },
+      {
+        "build": "dev",
+        "surfaces": 1,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 8.300000000000182,
+        "p90": 9.099999999999909,
+        "p99": 9.300000000000182,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.728578506597386
+      },
+      {
+        "build": "dev",
+        "surfaces": 6,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 8.399999999999636,
+        "p90": 16.699999999999818,
+        "p99": 24.5,
+        "over25ms": 0,
+        "draws": 798,
+        "outsideBounds": 0.6162039917198606
+      },
+      {
+        "build": "dev",
+        "surfaces": 6,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 8.400000000000546,
+        "p90": 16.799999999999272,
+        "p99": 24.199999999999818,
+        "over25ms": 0.008333333333333333,
+        "draws": 798,
+        "outsideBounds": 0.6163292956543335
+      },
+      {
+        "build": "pr6",
+        "surfaces": 1,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 8.300000000000182,
+        "p90": 8.400000000001455,
+        "p99": 9.299999999999272,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.7285984710035234
+      },
+      {
+        "build": "pr6",
+        "surfaces": 1,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 8.300000000001091,
+        "p90": 8.400000000001455,
+        "p99": 9.099999999998545,
+        "over25ms": 0.008333333333333333,
+        "draws": 133,
+        "outsideBounds": 0.7285164861207396
+      },
+      {
+        "build": "pr6",
+        "surfaces": 6,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 8.399999999999636,
+        "p90": 16.700000000000728,
+        "p99": 24.899999999999636,
+        "over25ms": 0.008333333333333333,
+        "draws": 798,
+        "outsideBounds": 0.6163249917179149
+      },
+      {
+        "build": "pr6",
+        "surfaces": 6,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 15.899999999999636,
+        "p90": 16.700000000000728,
+        "p99": 25.80000000000109,
+        "over25ms": 0.025,
+        "draws": 798,
+        "outsideBounds": 0.6162306059545016
+      }
+    ]
+  },
+  "browserVersion": "158.0.8127.108"
+}
