@@ -1,0 +1,139 @@
+{
+  "agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "webgl": true,
+  "checks": {
+    "optics one 1: requested surface count": true,
+    "optics one 2: requested surface count": true,
+    "optics several 1: requested surface count": true,
+    "optics several 2: requested surface count": true,
+    "candidate one 1: requested surface count": true,
+    "candidate one 2: requested surface count": true,
+    "candidate several 1: requested surface count": true,
+    "candidate several 2: requested surface count": true,
+    "DPR and frame intervals recorded": true,
+    "CSS fallback hides the lens and keeps its label": true,
+    "fixed source restores new WebGL pixels": true
+  },
+  "notes": [],
+  "error": null,
+  "metrics": {
+    "dpr": 2,
+    "viewport": [
+      1040,
+      763
+    ],
+    "runs": [
+      {
+        "build": "optics",
+        "surfaces": 1,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 16.699999999999818,
+        "p90": 17.200000000000045,
+        "p99": 17.59999999999991,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.7290963871607685
+      },
+      {
+        "build": "optics",
+        "surfaces": 1,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 16.699999999999818,
+        "p90": 16.899999999999636,
+        "p99": 17.699999999999818,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.7290492876819036
+      },
+      {
+        "build": "optics",
+        "surfaces": 6,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 16.699999999999818,
+        "p90": 16.800000000000182,
+        "p99": 17.600000000000364,
+        "over25ms": 0.008333333333333333,
+        "draws": 798,
+        "outsideBounds": 0.616204777204665
+      },
+      {
+        "build": "optics",
+        "surfaces": 6,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 16.69999999999891,
+        "p90": 16.700000000000728,
+        "p99": 17.200000000000728,
+        "over25ms": 0,
+        "draws": 798,
+        "outsideBounds": 0.6161976352466582
+      },
+      {
+        "build": "candidate",
+        "surfaces": 1,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 16.69999999999891,
+        "p90": 16.799999999999272,
+        "p99": 17.69999999999891,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.7290292526494704
+      },
+      {
+        "build": "candidate",
+        "surfaces": 1,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 16.69999999999891,
+        "p90": 17.100000000000364,
+        "p99": 17.400000000001455,
+        "over25ms": 0,
+        "draws": 133,
+        "outsideBounds": 0.7290493003140757
+      },
+      {
+        "build": "candidate",
+        "surfaces": 6,
+        "repeat": 1,
+        "samples": 120,
+        "p50": 16.69999999999891,
+        "p90": 16.899999999999636,
+        "p99": 17.5,
+        "over25ms": 0,
+        "draws": 798,
+        "outsideBounds": 0.6161886419621075
+      },
+      {
+        "build": "candidate",
+        "surfaces": 6,
+        "repeat": 2,
+        "samples": 120,
+        "p50": 16.700000000000728,
+        "p90": 16.80000000000291,
+        "p99": 17.599999999998545,
+        "over25ms": 0,
+        "draws": 798,
+        "outsideBounds": 0.6161818430194768
+      }
+    ],
+    "recovery": {
+      "before": [
+        154,
+        157,
+        165,
+        255
+      ],
+      "after": [
+        29,
+        83,
+        214,
+        255
+      ]
+    }
+  },
+  "browserVersion": "158.0.8127.108"
+}

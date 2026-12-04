@@ -1,0 +1,1369 @@
+{
+  "browser": "158.0.8127.108",
+  "scenes": [
+    {
+      "dpr": 1,
+      "mode": "off",
+      "values": [
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 4.507387706855792,
+              "centerDifference": 0,
+              "edges": 3384,
+              "center": 228
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 7.591585346344585,
+              "centerDifference": 8.868421052631579,
+              "edges": 6251,
+              "center": 228
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 3.0656136087484813,
+              "centerDifference": 4.266081871345028,
+              "edges": 3292,
+              "center": 228
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 2.556707818930054,
+              "centerDifference": 2.7909356725146237,
+              "edges": 6075,
+              "center": 228
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 4.507387706855792,
+              "centerDifference": 0,
+              "edges": 3384,
+              "center": 228
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 7.591585346344585,
+              "centerDifference": 8.868421052631579,
+              "edges": 6251,
+              "center": 228
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 3.0656136087484813,
+              "centerDifference": 4.266081871345028,
+              "edges": 3292,
+              "center": 228
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 2.556707818930054,
+              "centerDifference": 2.7909356725146237,
+              "edges": 6075,
+              "center": 228
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 4.507387706855792,
+              "centerDifference": 0,
+              "edges": 3384,
+              "center": 228
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 7.591585346344585,
+              "centerDifference": 8.868421052631579,
+              "edges": 6251,
+              "center": 228
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 3.0656136087484813,
+              "centerDifference": 4.266081871345028,
+              "edges": 3292,
+              "center": 228
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 2.556707818930054,
+              "centerDifference": 2.7909356725146237,
+              "edges": 6075,
+              "center": 228
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dpr": 1,
+      "mode": "geometry",
+      "values": [
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 40.084219858156025,
+              "centerDifference": 0.017543859649122806,
+              "edges": 3384,
+              "center": 228
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 9.007801309368771,
+              "edgeDifference": 41.22220444728843,
+              "centerDifference": 49.64912280701754,
+              "edges": 6251,
+              "center": 228
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.007801309368771,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 44.9742810854597,
+              "centerDifference": 51.12426900584795,
+              "edges": 3292,
+              "center": 228
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.269513225219864,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 37.994183813443016,
+              "centerDifference": 74.76608187134498,
+              "edges": 6075,
+              "center": 228
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 40.084219858156025,
+              "centerDifference": 0.017543859649122806,
+              "edges": 3384,
+              "center": 228
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 9.007801309368771,
+              "edgeDifference": 41.22220444728843,
+              "centerDifference": 49.64912280701754,
+              "edges": 6251,
+              "center": 228
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.007801309368771,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 44.9742810854597,
+              "centerDifference": 51.12426900584795,
+              "edges": 3292,
+              "center": 228
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.269513225219864,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 37.994183813443016,
+              "centerDifference": 74.76608187134498,
+              "edges": 6075,
+              "center": 228
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 10.932241766197915,
+              "centerShift": 0,
+              "edgeDifference": 35.145390070921984,
+              "centerDifference": 0,
+              "edges": 3384,
+              "center": 228
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 11.86479774819345,
+              "centerShift": 0,
+              "edgeDifference": 46.97424412094065,
+              "centerDifference": 8.868421052631579,
+              "edges": 6251,
+              "center": 228
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.428690662677228,
+              "centerShift": 0,
+              "edgeDifference": 33.20190360469818,
+              "centerDifference": 4.266081871345028,
+              "edges": 3292,
+              "center": 228
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 11.482352941176469,
+              "centerShift": 0,
+              "edgeDifference": 31.494430727023328,
+              "centerDifference": 2.7909356725146237,
+              "edges": 6075,
+              "center": 228
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dpr": 1,
+      "mode": "color",
+      "values": [
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 40.084219858156025,
+              "centerDifference": 0.017543859649122806,
+              "edges": 3384,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 9.007801309368771,
+              "edgeDifference": 41.22220444728843,
+              "centerDifference": 49.64912280701754,
+              "edges": 6251,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.007801309368771,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 44.9742810854597,
+              "centerDifference": 51.12426900584795,
+              "edges": 3292,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.269513225219864,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 37.994183813443016,
+              "centerDifference": 74.76608187134498,
+              "edges": 6075,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 40.084219858156025,
+              "centerDifference": 0.017543859649122806,
+              "edges": 3384,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 9.007801309368771,
+              "edgeDifference": 41.22220444728843,
+              "centerDifference": 49.64912280701754,
+              "edges": 6251,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.007801309368771,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 44.9742810854597,
+              "centerDifference": 51.12426900584795,
+              "edges": 3292,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.269513225219864,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 37.994183813443016,
+              "centerDifference": 74.76608187134498,
+              "edges": 6075,
+              "center": 228,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 10.932241766197915,
+              "centerShift": 0,
+              "edgeDifference": 35.84328211189907,
+              "centerDifference": 0,
+              "edges": 3384,
+              "center": 228,
+              "rgbEdgeP90": 39,
+              "rgbEdgeMax": 108
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 11.86479774819345,
+              "centerShift": 0,
+              "edgeDifference": 47.312589985602145,
+              "centerDifference": 8.868421052631579,
+              "edges": 6251,
+              "center": 228,
+              "rgbEdgeP90": 23,
+              "rgbEdgeMax": 95
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.428690662677228,
+              "centerShift": 0,
+              "edgeDifference": 33.573916565411146,
+              "centerDifference": 4.266081871345028,
+              "edges": 3292,
+              "center": 228,
+              "rgbEdgeP90": 27,
+              "rgbEdgeMax": 93
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 11.482352941176469,
+              "centerShift": 0,
+              "edgeDifference": 31.676598079561074,
+              "centerDifference": 2.7909356725146237,
+              "edges": 6075,
+              "center": 228,
+              "rgbEdgeP90": 21,
+              "rgbEdgeMax": 95
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dpr": 1,
+      "performance": [
+        {
+          "frame": {
+            "samples": 40,
+            "median": 16.699999999999932,
+            "p90": 16.700000000000045
+          },
+          "photoDraw": [
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            },
+            {
+              "samples": 40,
+              "median": 0.09999990463256836,
+              "p90": 0.10000002384185791
+            }
+          ]
+        },
+        {
+          "frame": {
+            "samples": 40,
+            "median": 16.700000000000045,
+            "p90": 16.700000000000045
+          },
+          "photoDraw": [
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            },
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            }
+          ]
+        },
+        {
+          "frame": {
+            "samples": 40,
+            "median": 16.699999999999818,
+            "p90": 16.700000000000273
+          },
+          "photoDraw": [
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            },
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "mode": "off",
+      "values": [
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 0.4631647776809067,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 0.7825950361294376,
+              "centerDifference": 0.9121621621621622,
+              "edges": 25464,
+              "center": 888
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 3.569468349588864,
+              "centerDifference": 4.988738738738731,
+              "edges": 13944,
+              "center": 888
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 2.9779940042383655,
+              "centerDifference": 3.382882882882893,
+              "edges": 25796,
+              "center": 888
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 0.4631647776809067,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 0.7825950361294376,
+              "centerDifference": 0.9121621621621622,
+              "edges": 25464,
+              "center": 888
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 3.569468349588864,
+              "centerDifference": 4.988738738738731,
+              "edges": 13944,
+              "center": 888
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 2.9779940042383655,
+              "centerDifference": 3.382882882882893,
+              "edges": 25796,
+              "center": 888
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 0.4631647776809067,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 0.7825950361294376,
+              "centerDifference": 0.9121621621621622,
+              "edges": 25464,
+              "center": 888
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 3.569468349588864,
+              "centerDifference": 4.988738738738731,
+              "edges": 13944,
+              "center": 888
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0,
+                "dispersion": 0
+              },
+              "edgeShift": 0.26620490585846496,
+              "centerShift": 0,
+              "edgeDifference": 2.9779940042383655,
+              "centerDifference": 3.382882882882893,
+              "edges": 25796,
+              "center": 888
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "mode": "geometry",
+      "values": [
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 37.612249346120315,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 8.997962091457596,
+              "edgeDifference": 39.58859566446748,
+              "centerDifference": 54.9527027027027,
+              "edges": 25464,
+              "center": 888
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.130867076242751,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 47.09134155670304,
+              "centerDifference": 52.20345345345347,
+              "edges": 13944,
+              "center": 888
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.298137626524964,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 40.506396340518,
+              "centerDifference": 74.32057057057061,
+              "edges": 25796,
+              "center": 888
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 37.612249346120315,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 8.997962091457596,
+              "edgeDifference": 39.58859566446748,
+              "centerDifference": 54.9527027027027,
+              "edges": 25464,
+              "center": 888
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.130867076242751,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 47.09134155670304,
+              "centerDifference": 52.20345345345347,
+              "edges": 13944,
+              "center": 888
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.298137626524964,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 40.506396340518,
+              "centerDifference": 74.32057057057061,
+              "edges": 25796,
+              "center": 888
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 10.943579748704853,
+              "centerShift": 0,
+              "edgeDifference": 35.86115954664342,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 11.872261294096171,
+              "centerShift": 0,
+              "edgeDifference": 46.88026233113415,
+              "centerDifference": 0.9121621621621622,
+              "edges": 25464,
+              "center": 888
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 9.428690662677228,
+              "centerShift": 0,
+              "edgeDifference": 35.5939472174414,
+              "centerDifference": 4.988738738738731,
+              "edges": 13944,
+              "center": 888
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0
+              },
+              "edgeShift": 11.482352941176469,
+              "centerShift": 0,
+              "edgeDifference": 34.132100584069995,
+              "centerDifference": 3.382882882882893,
+              "edges": 25796,
+              "center": 888
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "mode": "color",
+      "values": [
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 37.612249346120315,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 8.997962091457596,
+              "edgeDifference": 39.58859566446748,
+              "centerDifference": 54.9527027027027,
+              "edges": 25464,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.130867076242751,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 47.09134155670304,
+              "centerDifference": 52.20345345345347,
+              "edges": 13944,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.298137626524964,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 40.506396340518,
+              "centerDifference": 74.32057057057061,
+              "edges": 25796,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 8.096306133687179,
+              "centerShift": 3.769408827200148,
+              "edgeDifference": 37.612249346120315,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 10.556291683998081,
+              "centerShift": 8.997962091457596,
+              "edgeDifference": 39.58859566446748,
+              "centerDifference": 54.9527027027027,
+              "edges": 25464,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.130867076242751,
+              "centerShift": 8.222241757305056,
+              "edgeDifference": 47.09134155670304,
+              "centerDifference": 52.20345345345347,
+              "edges": 13944,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.298137626524964,
+              "centerShift": 9.453085763380496,
+              "edgeDifference": 40.506396340518,
+              "centerDifference": 74.32057057057061,
+              "edges": 25796,
+              "center": 888,
+              "rgbEdgeP90": 0,
+              "rgbEdgeMax": 0
+            }
+          }
+        },
+        {
+          "geometry": {
+            "thickness": 24,
+            "depth": 14,
+            "refraction": 0,
+            "dynamicRefraction": 0.9
+          },
+          "values": {
+            "grid-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 10.943579748704853,
+              "centerShift": 0,
+              "edgeDifference": 36.81749491426911,
+              "centerDifference": 0,
+              "edges": 13764,
+              "center": 888,
+              "rgbEdgeP90": 65,
+              "rgbEdgeMax": 155
+            },
+            "grid-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 11.872261294096171,
+              "centerShift": 0,
+              "edgeDifference": 47.405971829511124,
+              "centerDifference": 0.9121621621621622,
+              "edges": 25464,
+              "center": 888,
+              "rgbEdgeP90": 43,
+              "rgbEdgeMax": 187
+            },
+            "photo-pill": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 9.428690662677228,
+              "centerShift": 0,
+              "edgeDifference": 35.971624593612425,
+              "centerDifference": 4.988738738738731,
+              "edges": 13944,
+              "center": 888,
+              "rgbEdgeP90": 38,
+              "rgbEdgeMax": 129
+            },
+            "photo-panel": {
+              "uniforms": {
+                "refraction": 0,
+                "dynamicRefraction": 0.8999999761581421,
+                "dispersion": 0.3199999928474426
+              },
+              "edgeShift": 11.482352941176469,
+              "centerShift": 0,
+              "edgeDifference": 34.310203132268654,
+              "centerDifference": 3.382882882882893,
+              "edges": 25796,
+              "center": 888,
+              "rgbEdgeP90": 29,
+              "rgbEdgeMax": 143
+            }
+          }
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "performance": [
+        {
+          "frame": {
+            "samples": 40,
+            "median": 16.699999999999932,
+            "p90": 16.700000000000045
+          },
+          "photoDraw": [
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.19999992847442627
+            },
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            }
+          ]
+        },
+        {
+          "frame": {
+            "samples": 40,
+            "median": 16.700000000000045,
+            "p90": 16.700000000000045
+          },
+          "photoDraw": [
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            },
+            {
+              "samples": 40,
+              "median": 0.09999990463256836,
+              "p90": 0.10000002384185791
+            }
+          ]
+        },
+        {
+          "frame": {
+            "samples": 40,
+            "median": 16.699999999999818,
+            "p90": 16.800000000000182
+          },
+          "photoDraw": [
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            },
+            {
+              "samples": 40,
+              "median": 0,
+              "p90": 0.10000002384185791
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "recovery": {
+    "before": {
+      "engine": "webgl",
+      "hidden": false,
+      "label": "Glass control",
+      "pixel": [
+        158,
+        162,
+        172,
+        255
+      ]
+    },
+    "fallback": {
+      "engine": "css",
+      "hidden": true,
+      "label": "Glass control",
+      "pixel": [
+        158,
+        162,
+        172,
+        255
+      ]
+    },
+    "restored": {
+      "engine": "webgl",
+      "hidden": false,
+      "label": "Glass control",
+      "pixel": [
+        36,
+        75,
+        196,
+        255
+      ]
+    }
+  },
+  "withoutWebGL": {
+    "hidden": true,
+    "label": "Glass control",
+    "filter": "blur(16px) saturate(1.6)"
+  }
+}

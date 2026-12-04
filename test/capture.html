@@ -61,6 +61,12 @@
       await checkGeometry(check, wait);
       const { checkRendering } = await import("/test/rendering.js");
       await checkRendering(check, wait);
+      const { checkDispersion } = await import("/test/dispersion.js");
+      await checkDispersion(check);
+      const { checkDynamicRefraction } = await import("/test/dynamic-refraction.js");
+      await checkDynamicRefraction(check);
+      const { checkSourceRecovery } = await import("/test/source-recovery.js");
+      await checkSourceRecovery(check, wait);
     }
   } catch (reason) { error = [String(reason), reason?.stack].filter(Boolean).join("\n"); }
   try {
@@ -78,6 +84,6 @@
     check("falls back to css when refused", glass.dataset.engine === "css");
   } catch (reason) { error ??= [String(reason), reason?.stack].filter(Boolean).join("\n"); }
   HTMLCanvasElement.prototype.getContext = getContext;
-  window.result = { agent: navigator.userAgent, webgl, notes, checks, error };
+  window.result = { agent: navigator.userAgent, webgl, notes, checks, error, dpr: devicePixelRatio, metrics: window.renderMetrics };
   await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
 </script>

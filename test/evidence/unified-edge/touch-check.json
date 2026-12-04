@@ -1,0 +1,7 @@
+{
+  "browser": "158.0.8127.108",
+  "engine": "webgl",
+  "ordinaryRefraction": 0,
+  "dynamicRefraction": 0.9,
+  "maxByteDelta": 1
+}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glass edge review</title>
+<style>
+  body { margin: 20px; color: #e8ebee; background: #17191c; font: 15px/1.35 system-ui, sans-serif; }
+  h1 { margin: 0 0 8px; font-size: 24px; }
+  header { display:flex; flex-wrap:wrap; align-items:center; gap:8px 18px; margin-bottom:12px; }
+  header h1 { flex-basis:100%; }
+  button, select { font: inherit; }
+  main { display: grid; grid-template-columns: repeat(3, 322px); gap: 12px; overflow-x: auto; }
+  h2 { margin: 0 0 5px; font-size: 15px; }
+  iframe { display: block; width: 320px; height: 648px; border: 1px solid #525964; }
+  :focus-visible { outline: 2px solid #65bdff; outline-offset: 3px; }
+</style>
+<header>
+  <h1>Glass edge at 100%</h1>
+  <label>Appearance <select id="appearance">
+    <option value="geometry">Dynamic On · RGB Off</option>
+    <option value="off">Dynamic Off · RGB Off</option>
+    <option value="color">Dynamic On · Physical RGB</option>
+    <option value="material">Dynamic On · Glass material</option>
+  </select></label>
+  <button type="button" id="motion">Play movement</button>
+</header>
+<main>
+  <section><h2>Dev · 6bc8a8f</h2><iframe title="Dev reference" data-build="dev"></iframe></section>
+  <section><h2>PR #6 · 18ab3de</h2><iframe title="Original PR candidate" data-build="pr6"></iframe></section>
+  <section><h2>Refined edge</h2><iframe title="Refined candidate" data-build="candidate"></iframe></section>
+</main>
+<script type="module">
+  const frames = [...document.querySelectorAll("iframe")];
+  const appearance = document.querySelector("#appearance");
+  const button = document.querySelector("#motion");
+  const requested = new URLSearchParams(location.search).get("appearance");
+  if ([...appearance.options].some(option => option.value === requested)) appearance.value = requested;
+  let active = 0;
+  const send = payload => frames.forEach(frame => frame.contentWindow.postMessage(payload, location.origin));
+  for (const frame of frames) {
+    frame.src = `/demo/edge-review-scene.html?build=${frame.dataset.build}&appearance=${appearance.value}`;
+  }
+  appearance.addEventListener("change", () => send({ appearance: appearance.value }));
+  button.addEventListener("click", () => {
+    if (active) {
+      cancelAnimationFrame(active);
+      active = 0;
+      send({ phase: 0 });
+      button.textContent = "Play movement";
+      return;
+    }
+    const start = performance.now();
+    function play(now) {
+      send({ phase: Math.min(1, (now - start) / 1800) });
+      if (now - start < 1800) active = requestAnimationFrame(play);
+      else { active = 0; button.textContent = "Play movement"; }
+    }
+    button.textContent = "Stop movement";
+    active = requestAnimationFrame(play);
+  });
+</script>
+</html>

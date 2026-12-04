@@ -1,0 +1,101 @@
+{
+  "browser": "158.0.8127.108",
+  "samples": [
+    {
+      "dpr": 1,
+      "frost": 0,
+      "samples": [
+        {
+          "variant": "off",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        },
+        {
+          "variant": "artistic",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        },
+        {
+          "variant": "physical",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.19999992847442627
+        }
+      ]
+    },
+    {
+      "dpr": 1,
+      "frost": 0.18,
+      "samples": [
+        {
+          "variant": "off",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.2999999523162842
+        },
+        {
+          "variant": "artistic",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        },
+        {
+          "variant": "physical",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "frost": 0,
+      "samples": [
+        {
+          "variant": "off",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        },
+        {
+          "variant": "artistic",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        },
+        {
+          "variant": "physical",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        }
+      ]
+    },
+    {
+      "dpr": 2,
+      "frost": 0.18,
+      "samples": [
+        {
+          "variant": "off",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.2999999523162842
+        },
+        {
+          "variant": "artistic",
+          "frames": 35,
+          "medianMs": 0.10000002384185791,
+          "p90Ms": 0.20000004768371582
+        },
+        {
+          "variant": "physical",
+          "frames": 35,
+          "medianMs": 0.19999992847442627,
+          "p90Ms": 0.2999999523162842
+        }
+      ]
+    }
+  ]
+}

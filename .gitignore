@@ -3,3 +3,5 @@ dist
 .DS_Store
 demo/scene.png
 demo/compare.html
+
+demo/edge-releases/

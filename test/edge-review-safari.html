@@ -1,0 +1,70 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Glass Safari GUI review</title>
+<style>body { margin: 0; background: #17191c; } iframe { display: block; width: 1040px; height: 782px; border: 0; }</style>
+<iframe title="Glass comparative review" src="/demo/edge-review.html?appearance=material"></iframe>
+<script type="module">
+const view = document.querySelector("iframe");
+const next = () => new Promise(resolve => requestAnimationFrame(resolve));
+const checks = {};
+const notes = [];
+const metrics = {};
+async function until(test) {
+  const end = performance.now() + 7000;
+  while (!test()) {
+    if (performance.now() > end) throw new Error("GUI check timed out");
+    await next();
+  }
+}
+function sample(glass) {
+  const canvas = glass.shadowRoot.querySelector("canvas");
+  return [...canvas.getContext("2d").getImageData(canvas.width >> 1, canvas.height >> 1, 1, 1).data];
+}
+let error = null;
+try {
+  let frames;
+  await until(() => {
+    frames = [...(view.contentDocument?.querySelectorAll("iframe") ?? [])].map(frame => frame.contentWindow.edgeReview);
+    return frames.length === 3 && frames.every(frame => frame?.shots.every(shot => shot.items.every(glass => glass.dataset.engine === "webgl" && sample(glass)[3] > 250)));
+  });
+  checks["Safari GUI draws all 18 surfaces through WebGL"] = true;
+  checks["grid, photo and solid source visible in all builds"] = frames.every(frame => frame.shots.map(shot => shot.kind).join() === "grid,photo,solid");
+  checks["ordinary refraction is disabled in all builds"] = frames.every(frame => frame.shots.every(shot => shot.items.every(glass => glass.material.refraction === 0)));
+  metrics.dpr = devicePixelRatio;
+  metrics.p90 = [];
+  for (const frame of frames) {
+    frame.setAppearance("geometry");
+    const intervals = [];
+    let last = await next();
+    for (let i = 0; i < 50; i++) {
+      frame.move(i / 49);
+      const now = await next();
+      intervals.push(now - last);
+      last = now;
+    }
+    const sorted = intervals.slice(10).sort((a, b) => a - b);
+    metrics.p90.push(sorted[Math.floor(sorted.length * 0.9)]);
+    frame.move(0);
+    frame.setAppearance("material");
+  }
+  checks["motion measured for all three builds"] = metrics.p90.every(time => Number.isFinite(time) && time > 0);
+  const target = frames[2].shots[1];
+  const lens = target.items[0];
+  const before = sample(lens);
+  lens.source = "[";
+  await until(() => lens.dataset.engine === "css");
+  checks["CSS keeps label and hides stale canvas"] = lens.textContent === "Glass control" && lens.shadowRoot.querySelector("canvas").hidden;
+  const c = target.canvas.getContext("2d");
+  c.fillStyle = "#183eb5";
+  c.fillRect(0, 0, target.width, target.height);
+  lens.source = target.canvas;
+  await until(() => lens.dataset.engine === "webgl");
+  const restored = sample(lens);
+  checks["Safari GUI recovery shows fresh blue pixels"] = restored[2] > restored[0] + 30 && restored.join() !== before.join();
+  metrics.recovery = { before, restored };
+  frames[2].move(0);
+} catch (reason) { error = String(reason); }
+const webgl = Boolean(document.createElement("canvas").getContext("webgl2"));
+window.result = { agent: navigator.userAgent, webgl, notes, checks, error, metrics };
+await fetch("/result", { method: "POST", body: JSON.stringify(window.result) });
+</script>

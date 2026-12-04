@@ -46,7 +46,7 @@ export class Renderer {
     return Renderer.instance;
   }
 
-  onRestore: (() => void) | null = null;
+  onContextChange: (() => void) | null = null;
   private canvas = document.createElement("canvas");
   private gl!: WebGL2RenderingContext;
   private uniforms = {} as Record<(typeof uniformNames)[number], WebGLUniformLocation | null>;
@@ -75,13 +75,13 @@ export class Renderer {
     this.canvas.addEventListener("webglcontextlost", (event) => {
       event.preventDefault();
       this.lost = true;
+      this.onContextChange?.();
     });
     this.canvas.addEventListener("webglcontextrestored", () => {
-      this.lost = false;
       this.textures.clear();
       this.pathTextures.clear();
-      this.compile();
-      this.onRestore?.();
+      this.lost = !this.compile();
+      this.onContextChange?.();
     });
     return this.compile();
   }
@@ -287,7 +287,7 @@ export class Renderer {
 
   /** Throws on a tainted source: a cross-origin image without CORS headers can't reach the GPU. */
   draw(job: DrawJob) {
-    if (this.lost) return;
+    if (this.lost) throw new Error("WebGL context is unavailable.");
     const { gl, canvas, uniforms: u } = this;
     const { width, height, material: m } = job;
     this.bindPaths(job.paths);

@@ -1,0 +1,89 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Glass single-version Retina review</title>
+<style>body{margin:0;background:#17191c;color:#eee;font:14px system-ui}iframe{display:block;width:325px;height:658px;border:0}</style>
+<output></output>
+<iframe title="One glass version"></iframe>
+<script type="module">
+const view = document.querySelector("iframe");
+const output = document.querySelector("output");
+const mode = new URLSearchParams(location.search).get("set");
+const modes = {
+  before: ["dev", "pr6"],
+  compare: ["optics", "candidate"],
+  all: ["dev", "pr6", "optics", "candidate"],
+};
+const builds = modes[mode] ?? ["candidate"];
+const next = () => new Promise(resolve => requestAnimationFrame(resolve));
+const percentile = (sorted, p) => sorted[Math.ceil(sorted.length * p) - 1];
+const checks = {};
+const metrics = { dpr: devicePixelRatio, viewport: [innerWidth, innerHeight], runs: [] };
+let error = null;
+try {
+  for (const build of builds) for (const count of ["one", "several"]) for (let repeat = 1; repeat <= 2; repeat++) {
+    output.value = `${build} · ${count} · repeat ${repeat} · DPR ${devicePixelRatio}`;
+    view.src = `/demo/edge-review-scene.html?build=${build}&count=${count}&appearance=material&run=${repeat}`;
+    await new Promise(resolve => view.addEventListener("load", resolve, { once: true }));
+    let lab;
+    const deadline = performance.now() + 7000;
+    while (true) {
+      lab = view.contentWindow.edgeReview;
+      if (lab?.build === build && lab.shots.every(s => s.items.every(g => g.dataset.engine === "webgl" && g.shadowRoot.querySelector("canvas").width > 150))) break;
+      if (performance.now() > deadline) throw new Error(`WebGL readiness failed: ${build}/${count}`);
+      await next();
+    }
+    const surfaces = lab.shots.reduce((total, shot) => total + shot.items.length, 0);
+    checks[`${build} ${count} ${repeat}: requested surface count`] = surfaces === (count === "one" ? 1 : 6);
+    const { shared } = lab.Renderer;
+    const draw = shared.draw;
+    let draws = 0, allocated = 0, bounds = 0;
+    shared.draw = function(job) {
+      draws++;
+      allocated += job.width * job.height;
+      bounds += 4 * job.boxes[2] * job.boxes[3];
+      return draw.call(this, job);
+    };
+    const intervals = [];
+    let last = await next();
+    try {
+      for (let i = 0; i < 132; i++) {
+        lab.move(i / 131);
+        const now = await next();
+        if (i >= 12) intervals.push(now - last);
+        last = now;
+      }
+    } finally { shared.draw = draw; }
+    const sorted = intervals.sort((a, b) => a - b);
+    metrics.runs.push({
+      build, surfaces, repeat, samples: sorted.length,
+      p50: percentile(sorted, .50), p90: percentile(sorted, .90), p99: percentile(sorted, .99),
+      over25ms: sorted.filter(ms => ms > 25).length / sorted.length,
+      draws, outsideBounds: 1 - bounds / allocated,
+    });
+  }
+  checks["DPR and frame intervals recorded"] = Number.isFinite(metrics.dpr) && metrics.runs.every(r => r.samples === 120 && r.p99 > 0);
+  if (builds.includes("candidate")) {
+    const lab = view.contentWindow.edgeReview;
+    const { items, canvas, width, height } = lab.shots.find(shot => shot.kind === "photo");
+    const glass = items[0], lens = glass.shadowRoot.querySelector("canvas");
+    const sample = () => [...lens.getContext("2d").getImageData(lens.width >> 1, lens.height >> 1, 1, 1).data];
+    const before = sample();
+    glass.source = "[";
+    await next();
+    await next();
+    checks["CSS fallback hides the lens and keeps its label"] = glass.dataset.engine === "css" && lens.hidden && Boolean(glass.textContent);
+    const c = canvas.getContext("2d");
+    c.fillStyle = "#1449c9";
+    c.fillRect(0, 0, width, height);
+    glass.source = canvas;
+    await next();
+    await next();
+    const after = sample();
+    checks["fixed source restores new WebGL pixels"] = glass.dataset.engine === "webgl" && !lens.hidden && after[2] > after[0] + 30 && after.join() !== before.join();
+    metrics.recovery = { before, after };
+  }
+} catch (reason) { error = String(reason); }
+const webgl = Boolean(metrics.runs.length);
+window.result = { agent: navigator.userAgent, webgl, checks, notes: [], error, metrics };
+await fetch("/result", { method:"POST", body:JSON.stringify(window.result) });
+</script>

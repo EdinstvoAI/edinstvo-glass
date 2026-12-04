@@ -159,11 +159,36 @@ The screen-space lens uses Snell refraction with configurable `ior` (`1`–`2.4`
 
 Enabled environment reflections use the unpolarized dielectric Fresnel equations to mix reflected and transmitted colors. The equations and IOR convention follow [PBRT's dielectric interface description](https://pbr-book.org/4ed/Reflection_Models/Specular_Reflection_and_Transmission). `reflection="0"` still disables that contribution. The scene image is the available reflection source; this does not reconstruct a hidden 3D environment or simulate repeated internal reflections.
 
-`dispersion-mode="artistic"` uses intentional RGB offsets. `dispersion-mode="physical"` uses a two-term Cauchy approximation at 610, 550 and 460 nm, with a generic coefficient of 0.004 µm² scaled by `dispersion`. This coefficient is illustrative, not a fitted optical glass catalog entry or a full spectral solution. Physical channel separation follows surface incidence and optical path, not the angle of the decorative directional light. `dispersion="0"` disables channel separation in both modes.
+`dispersion-mode="artistic"` follows the refracted ray with RGB offsets.
+`dispersion-mode="physical"` traces three wavelengths at 610, 550 and 460 nm using a Cauchy approximation scaled for short screen-space paths. Physical separation follows the local optical surface and is limited to 1.25 CSS px between red and blue sample positions. It is an illustrative display material. `dispersion="0"` disables separation and `ior="1"` keeps the physical mode achromatic.
+
+For a clear center and a visible refracted edge, start with a detailed backdrop and keep frost at zero.
 
 ```html
-<edinstvo-glass ior="1.5" reflection="1" dispersion-mode="physical"
-  dispersion="0.5" thickness="12" depth="12" frost="0.1">
+<edinstvo-glass source="#scene" dispersion-mode="physical" dispersion="0.2"
+  ior="1.5" thickness="18" depth="12" refraction="0.65" frost="0">
+  Content
+</edinstvo-glass>
+```
+
+Open `/demo/dispersion.html` on the local demo server to compare Off, Artistic and Physical on the same grid and photo. Use the sampling control to compare the sharp and frosted paths.
+
+### Dynamic edge
+
+Set `refraction="0"` with `dynamic-refraction="0.9"` to bend the bevel
+through the same Snell rays as ordinary refraction. Its bevel depth is
+bounded by the current shape and thickness, and changes as the shape
+morphs. The center stays clear at `frost="0"`. The dynamic-only material
+uses `dispersion-mode="physical"` in the example and derives its highlight and
+reflection from the same surface normal. For separation on photos, use a
+subtle tint and `--glass-shadow`. The ordinary refraction control and
+legacy dispersion modes remain available to existing integrations.
+
+```html
+<edinstvo-glass source="#scene" refraction="0" dynamic-refraction="0.9"
+  thickness="24" depth="14" frost="0" dispersion-mode="physical" dispersion="0.32"
+  tint="#e6eef7" transparency="0.94"
+  light="0.22" glint="0.4" light-softness="0.16">
   Content
 </edinstvo-glass>
 ```
