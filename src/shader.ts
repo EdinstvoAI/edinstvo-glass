@@ -114,11 +114,11 @@ void main() {
   vec2 px = vec2(gl_FragCoord.x, uCanvas.y - (gl_FragCoord.y - uViewY));
   vec2 f = field(px);
   float d = f.x;
+  bool dynamicOnly = uFlow > 0.0 && uRefraction <= 0.0;
   float texels = max(uUvPerPx.x * uTexSize.x, uUvPerPx.y * uTexSize.y);
   float haloLod = log2(max(28.0 * uDpr * texels, 1.0));
   vec3 halo = textureLod(uBackdrop, toUv(px), haloLod).rgb;
 
-  bool dynamicOnly = uFlow > 0.0 && uRefraction <= 0.0;
   float mask = 1.0 - smoothstep(-0.75, 0.75, d);
   float spill = dynamicOnly ? 0.0 : exp(-max(d, 0.0) / (uPad * 0.3)) * uBloom * 0.4 * uLight;
   vec3 spillColor = mix(halo, vec3(1.0), 0.6);
@@ -135,12 +135,28 @@ void main() {
   vec2 gradient = slope / (2.0 * e);
   vec2 g = gradient / sqrt(dot(gradient, gradient) + 0.04);
   float bevelHeight = min(uThickness * uDpr * 0.5, band);
-  vec3 n = normalize(vec3(gradient * profile / sqrt(max(1.0 - profile * profile, 0.0025)) * bevelHeight / band, 1.0));
-
   vec3 incident = vec3(0.0, 0.0, -1.0);
-  vec3 ray = refract(incident, n, 1.0 / uIor);
-  float opticalPath = uThickness * uDpr - bevelHeight * (1.0 - height) * 0.25;
-  float travel = opticalPath * max(uRefraction, uFlow) * uAppear;
+  float eta = 1.0 / uIor;
+  vec3 n;
+  float travel;
+  if (dynamicOnly) {
+    travel = uThickness * uDpr * uFlow * uAppear;
+    vec3 limit = normalize(vec3(2.2 * bevelHeight / band, 0.0, 1.0));
+    vec3 limitRay = refract(incident, limit, eta);
+    // Bound the slope of the green source coordinates across the bevel.
+    float eased = s * s * (3.0 - 2.0 * s);
+    float displacement = min(0.33 * band, travel * -limitRay.x / max(-limitRay.z, 0.25)) * eased;
+    float tangent = displacement / max(travel, 0.001);
+    float cosBend = inversesqrt(1.0 + tangent * tangent);
+    // Invert Snell at green; red, blue and reflected light share this normal.
+    vec2 direction = gradient * inversesqrt(max(dot(gradient, gradient), 1.0));
+    n = normalize(vec3(direction * (tangent * cosBend), max(cosBend - eta, 0.00001)));
+  } else {
+    n = normalize(vec3(gradient * profile / sqrt(max(1.0 - profile * profile, 0.0025)) * bevelHeight / band, 1.0));
+    float opticalPath = uThickness * uDpr - bevelHeight * (1.0 - height) * 0.25;
+    travel = opticalPath * max(uRefraction, uFlow) * uAppear;
+  }
+  vec3 ray = refract(incident, n, eta);
   vec2 bend = ray.xy / max(-ray.z, 0.25) * travel;
   vec2 shift = bend;
 
@@ -166,7 +182,8 @@ void main() {
     vec3 blueRay = refract(incident, n, 1.0 / blueIor);
     vec2 redOffset = redRay.xy / max(-redRay.z, 0.25) * travel - bend;
     vec2 blueOffset = blueRay.xy / max(-blueRay.z, 0.25) * travel - bend;
-    float chromaScale = min(1.0, 1.25 * uDpr / max(length(blueOffset - redOffset), 0.001));
+    float chromaLimit = (dynamicOnly ? 0.72 : 1.25) * uDpr;
+    float chromaScale = min(1.0, chromaLimit / max(length(blueOffset - redOffset), 0.001));
     redOffset *= chromaScale;
     blueOffset *= chromaScale;
     col = vec3(pick(at + redOffset, squeeze, clarity).r, pick(at, squeeze, clarity).g, pick(at + blueOffset, squeeze, clarity).b);
@@ -184,7 +201,8 @@ void main() {
   float toward = dot(g, uLightDir);
   vec3 lightVector = normalize(vec3(uLightDir, 1.0));
   vec3 halfVector = normalize(lightVector - incident);
-  float highlight = pow(max(dot(n, halfVector), 0.0), mix(160.0, 12.0, uLightSoftness));
+  float focus = dynamicOnly ? mix(28.0, 8.0, uLightSoftness) : mix(160.0, 12.0, uLightSoftness);
+  float highlight = pow(max(dot(n, halfVector), 0.0), focus);
   vec3 direct = uGlint * uLight * uLightColor * highlight * (1.0 - uLightDiffusion * 0.5);
 
   if (!dynamicOnly) {
@@ -211,7 +229,7 @@ void main() {
       vec3 tintLight = dynamicOnly ? vec3(1.0) : mix(vec3(1.0), uLightColor, 0.6);
       col = mix(col, clamp(around * tintLight * shine, 0.0, 1.0), uReflection * fresnel);
     }
-    if (dynamicOnly) col += direct * (4.0 * fresnel);
+    if (dynamicOnly) col += direct * (12.0 * fresnel * smoothstep(0.0, 0.35, s));
   }
 
   if (!dynamicOnly) {
